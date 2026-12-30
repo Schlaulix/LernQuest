@@ -12,14 +12,14 @@ public partial class ExamDialog : Window
     private readonly SchoolStore _store;
     private readonly Exam? _existing;
 
-    public ExamDialog(SchoolStore store, DateOnly date, Exam? existing = null)
+    public ExamDialog(SchoolStore store, DateOnly date, Exam? existing = null, Subject? subject = null)
     {
         InitializeComponent();
         (_store, _existing) = (store, existing);
         Language = XmlLanguage.GetLanguage(store.Culture.Name);
         Title = existing is null ? "Neue Arbeit" : "Arbeit bearbeiten";
         SubjectBox.ItemsSource = store.Data.Subjects.OrderBy(s => s.Name).ToList();
-        SubjectBox.SelectedItem = existing is null ? null : store.Data.SubjectOf(existing.SubjectId);
+        SubjectBox.SelectedItem = existing is null ? subject : store.Data.SubjectOf(existing.SubjectId);
         if (store.Data.Subjects.Count == 1) SubjectBox.SelectedIndex = 0;
         TitleBox.Text = existing?.Title ?? (store.System == SchoolSystem.Oesterreich ? "Schularbeit" : "Klassenarbeit");
         DateBox.SelectedDate = (existing?.Date ?? date).ToDateTime(default);

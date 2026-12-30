@@ -23,16 +23,19 @@ public partial class SettingsView : UserControl
 
     private readonly PopupView _popups;
     private readonly AppSettings _settings;
+    private readonly UntisService _untis;
     private readonly ComboBox[] _keyBoxes;
     private bool _loading = true;
 
     public event Action? CloseWanted, AiWanted;
 
-    public SettingsView(PopupView popups)
+    public SettingsView(PopupView popups, UntisService untis)
     {
         InitializeComponent();
         _popups = popups;
         _settings = popups.Settings;
+        _untis = untis;
+        untis.Changed += ShowUntisState;
 
         CornerBox.ItemsSource = CornerNames;
         CornerBox.DisplayMemberPath = "Value";
@@ -61,6 +64,8 @@ public partial class SettingsView : UserControl
         ShowInterval();
         ShowOptions();
         ShowTheme();
+        UntisBox.Clear();
+        ShowUntisState();
         AiText.Text = AiSettings.Load().Description;
     }
 
@@ -162,6 +167,44 @@ public partial class SettingsView : UserControl
             Warn(AutostartWarning, "Windows lässt den Autostart nicht ändern: " + ex.Message);
         }
         ShowOptions();
+    }
+
+    public void ShowUntis()
+    {
+        UpdateLayout();
+        UntisButton.BringIntoView();
+        UntisBox.Focus();
+    }
+
+    private void ShowUntisState()
+    {
+        UntisText.Text = _untis.Connected
+            ? "Verbunden. Link und Stundenplan sind verschlüsselt auf diesem PC gespeichert. LernQuest liest nur und schickt nichts davon an die KI."
+            : "Öffne WebUntis im Browser und klick links unten auf dein Profil. Wähle unter „Freigaben“ die Option „Kalender publizieren“, dann „Standard“, und kopiere den Link hierher. Der Link ist geheim wie ein Passwort: Gib ihn niemandem weiter.";
+        UntisConnect.Visibility = _untis.Connected ? Visibility.Collapsed : Visibility.Visible;
+        UntisDisconnect.Visibility = _untis.Connected ? Visibility.Visible : Visibility.Collapsed;
+        UntisButton.IsEnabled = UntisBox.IsEnabled = !_untis.Busy;
+        UntisButton.Content = _untis.Busy ? "Verbinde …" : "Verbinden";
+        Warn(UntisWarning, _untis.Error);
+    }
+
+    private async void OnUntisConnect(object sender, RoutedEventArgs e)
+    {
+        if (UntisBox.Password.Trim() == "") { Warn(UntisWarning, "Füge zuerst den Link ein."); return; }
+        await _untis.ConnectAsync(UntisBox.Password);
+        if (_untis.Connected) UntisBox.Clear();
+    }
+
+    private void OnUntisKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        e.Handled = true;
+        OnUntisConnect(sender, e);
+    }
+
+    private void OnUntisDisconnect(object sender, RoutedEventArgs e)
+    {
+        if (Ui.Confirm("Link und Stundenplan von diesem PC löschen? Deine Fächer und Arbeiten bleiben.")) _untis.Disconnect();
     }
 
     private void OnAi(object sender, RoutedEventArgs e)

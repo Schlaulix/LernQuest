@@ -15,6 +15,7 @@ public partial class MainWindow : Window
     public SchoolStore Store { get; } = new();
     public PopupView Popups { get; }
     public SettingsView Options { get; }
+    public UntisService Untis { get; } = new();
     /// <summary>Nur gesetzt, wenn es ein Tray-Symbol gibt. Sonst käme man an das versteckte Fenster nicht mehr heran.</summary>
     public bool CloseToTray { get; set; }
     /// <summary>Wird nur beim ersten Verstecken ausgelöst, damit man weiß, wo die App geblieben ist.</summary>
@@ -28,17 +29,20 @@ public partial class MainWindow : Window
 
         PopupTab.Content = Popups = new PopupView(Store);
         PlanTab.Content = _plan = new PlanView(Store, Popups);
+        var timetable = new TimetableView(Store, Untis);
+        timetable.ConnectWanted += () => { ShowSettings(true); Options!.ShowUntis(); };
+        TimetableTab.Content = timetable;
         CalendarTab.Content = new CalendarView(Store);
         SubjectsTab.Content = new SubjectsView(Store);
         StatsTab.Content = new StatsView(Store, Popups);
         Popups.CardsWanted += OpenPlan;
-        SettingsHost.Child = Options = new SettingsView(Popups);
+        SettingsHost.Child = Options = new SettingsView(Popups, Untis);
         Options.CloseWanted += () => ShowSettings(false);
         Options.AiWanted += _plan.ChooseAi;
         Appearance.Changed += Options.ShowTheme;
         SizeChanged += (_, _) => FitToScreen();
         StateChanged += (_, _) => FitToScreen();
-        Closed += (_, _) => { Appearance.Changed -= Options.ShowTheme; _plan.Cancel(); Popups.Dispose(); };
+        Closed += (_, _) => { Appearance.Changed -= Options.ShowTheme; _plan.Cancel(); Untis.Dispose(); Popups.Dispose(); };
     }
 
     public void ShowSettings(bool show)

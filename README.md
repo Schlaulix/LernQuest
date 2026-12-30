@@ -9,6 +9,7 @@ Windows-App für Schülerinnen und Schüler, die gern Videospiele spielen. Währ
 - **Lernplan mit KI:** findet Themen, plant die Lerntage und schreibt Karten. Jede Frage wird gegen deine Unterlagen geprüft.
 - **Eigene Karten:** auch ohne KI, mit Text oder Bildausschnitt aus den Unterlagen.
 - **Schule:** Fächer, Prüfungskalender und Noten für Österreich und Deutschland.
+- **Stundenplan aus WebUntis:** über deinen Kalender-Link (iCal), nur lesend und ohne Passwort.
 - **Dranbleiben:** Erinnerungen vor Prüfungen, Statistik, Autostart und Symbol neben der Uhr.
 - **Aussehen:** hell, dunkel oder wie Windows. Pop-ups erscheinen auf dem Bildschirm, den du gerade benutzt.
 
@@ -34,6 +35,13 @@ Beim Lernplan auf „KI ändern“ klicken und einen Anbieter wählen:
 | ChatGPT | eigener API-Key | OpenAI |
 
 Kostenlose Anbieter bei OpenRouter können Texte speichern oder damit trainieren. Nimm dort keine persönlichen Unterlagen. API-Keys werden verschlüsselt auf deinem PC gespeichert. Die KI liest nur Text, keine Zeichnungen oder Handschrift.
+
+## WebUntis verbinden
+
+1. WebUntis im Browser öffnen, links unten auf das eigene Profil klicken, dann „Freigaben“ → „Kalender publizieren“ → „Standard“ und den Link kopieren. Fehlt der Punkt, hat die Schule ihn wohl nicht freigeschaltet.
+2. In LernQuest unter „Einstellungen“ → „WebUntis“ einfügen.
+
+Der Link ist geheim wie ein Passwort. LernQuest speichert ihn und den Stundenplan verschlüsselt für dein Windows-Konto, verbindet sich nur per HTTPS mit `webuntis.com` und schickt nichts davon an die KI. „Trennen und löschen“ entfernt beides vom PC.
 
 Der Lernstand liegt in `%APPDATA%\LernQuest`.
 

@@ -1,4 +1,5 @@
 using System.IO;
+using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -34,6 +35,7 @@ public class AppearanceTests
 
         var main = new MainWindow();
         var options = main.Options;
+        ConnectUntis(main, store: main.Store);
         foreach (var (theme, dark) in new[] { (Theme.Hell, false), (Theme.Dunkel, true) })
         {
             options.DarkSwitch.IsChecked = dark; Click(options.DarkSwitch);
@@ -79,6 +81,13 @@ public class AppearanceTests
             options.SystemThemeBox.IsChecked = true; Click(options.SystemThemeBox);
             Assert.Equal((dark, dark, Theme.System), (Appearance.Dark, options.DarkSwitch.IsChecked == true, Storage.Load<AppSettings>("einstellungen.json").Theme));
         }
+
+        // Trennen löscht alles vom PC
+        Ui.Confirm = _ => true;
+        Click(options.UntisDisconnect);
+        Assert.False(Storage.Exists("untis.json"));
+        Assert.Empty(new UntisService().Lessons);
+        Assert.Equal((false, Visibility.Visible), (main.Untis.Connected, ((TimetableView)main.TimetableTab.Content).EmptyPanel.Visibility));
 
         // Titelleiste: Das Fenster entsteht, bleibt aber unsichtbar
         var handle = new WindowInteropHelper(main).EnsureHandle();
@@ -132,6 +141,66 @@ public class AppearanceTests
         Assert.Equal(new Thickness(8), margin);
         Assert.Equal(default, MainWindow.Overhang(new() { Right = 800, Bottom = 600 }, new() { Right = 1920, Bottom = 1080 }, 1));
     }
+
+    private sealed class FakeUntis(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) => Task.FromResult(answer(request));
+    }
+
+    private static void ConnectUntis(MainWindow main, SchoolStore store)
+    {
+        const string secret = "geheim-4711";
+        var monday = DateTime.Today.AddDays(-(((int)DateTime.Today.DayOfWeek + 6) % 7));
+        var events = new List<string>();
+        void Add(int day, string from, string to, string name, string more = "LOCATION:R 12") =>
+            events.Add($"BEGIN:VEVENT\r\nDTSTART:{monday.AddDays(day):yyyyMMdd}T{from}00\r\nDTEND:{monday.AddDays(day):yyyyMMdd}T{to}00\r\nSUMMARY:{name}\r\n{more}\r\nEND:VEVENT\r\n");
+        for (var d = 0; d < 5; d++) { Add(d, "0800", "0850", "Mathe"); Add(d, "0855", "0945", "Biologie"); Add(d, "1000", "1050", d % 2 == 0 ? "Englisch" : "Deutsch"); }
+        Add(1, "1055", "1145", "Mathe", "DESCRIPTION:Schularbeit"); Add(2, "1055", "1145", "Biologie", "STATUS:CANCELLED");
+        Add(3, "1055", "1145", "Religion"); Add(3, "1055", "1145", "Ethik"); Add(4, "1200", "1340", "Sport", "LOCATION:Turnsaal");
+        events.Add($"BEGIN:VEVENT\r\nDTSTART;VALUE=DATE:{monday.AddDays(4):yyyyMMdd}\r\nSUMMARY:Sprechtag\r\nEND:VEVENT\r\n");
+        var status = System.Net.HttpStatusCode.Forbidden;
+        UntisService.Create = () => new(new FakeUntis(_ => new(status) { Content = new StringContent("BEGIN:VCALENDAR\r\n" + string.Concat(events) + "END:VCALENDAR") }));
+        var options = main.Options;
+        var view = (TimetableView)main.TimetableTab.Content;
+        Assert.Equal((Visibility.Visible, Visibility.Collapsed), (view.EmptyPanel.Visibility, view.PlanPanel.Visibility));
+
+        // Abgelehnter Link: Meldung ohne den Link, nichts gespeichert
+        options.UntisBox.Password = $"https://schule.webuntis.com/ical?token={secret}";
+        Click(options.UntisButton);
+        Assert.Equal(Visibility.Visible, options.UntisWarning.Visibility);
+        Assert.DoesNotContain(secret, options.UntisWarning.Text);
+        Assert.False(Storage.Exists("untis.json"));
+
+        status = System.Net.HttpStatusCode.OK;
+        Click(options.UntisButton);
+        Assert.True(main.Untis.Connected);
+        Assert.Equal("", options.UntisBox.Password);
+        var file = System.Text.Encoding.UTF8.GetString(Storage.LoadBytes("untis.json"));
+        foreach (var word in new[] { secret, "webuntis", "Mathe", "Turnsaal" }) Assert.DoesNotContain(word, file, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(main.Untis.Lessons, new UntisService().Lessons); // nach einem Neustart noch da
+
+        // Bekannte Fächer werden nicht doppelt angelegt
+        string? question = null;
+        Ui.Confirm = q => { question = q; return true; };
+        Click(view.SubjectsButton);
+        Assert.EndsWith("Deutsch, Englisch, Ethik, Religion, Sport", question);
+        Assert.Equal(7, store.Data.Subjects.Count);
+        Assert.Equal(Visibility.Collapsed, view.SubjectsButton.Visibility);
+
+        // Klick auf die Schularbeit: Fach und Datum sind schon ausgefüllt
+        var show = Ui.ShowDialog;
+        try
+        {
+            ExamDialog? dialog = null;
+            Ui.ShowDialog = (w, _) => dialog = (ExamDialog)w;
+            Click(Blocks(view.WeekGrid).Single(b => ((Lesson)b.Tag).LooksLikeExam));
+            Assert.Equal(("Mathe", monday.AddDays(1)), (((Subject)dialog!.SubjectBox.SelectedItem).Name, dialog.DateBox.SelectedDate!.Value));
+        }
+        finally { Ui.ShowDialog = show; }
+    }
+
+    private static IEnumerable<Button> Blocks(DependencyObject o) =>
+        LogicalTreeHelper.GetChildren(o).OfType<DependencyObject>().SelectMany(c => c is Button { Tag: Lesson } b ? [b] : Blocks(c));
 
     private static void Click(System.Windows.Controls.Primitives.ButtonBase b) => b.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
 

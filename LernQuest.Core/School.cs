@@ -5,6 +5,8 @@ public sealed class Subject
     public Guid Id { get; set; } = Guid.NewGuid();
     public string Name { get; set; } = "";
     public int ColorIndex { get; set; }
+    /// <summary>Name in WebUntis, damit die Zuordnung auch nach dem Umbenennen stimmt.</summary>
+    public string? UntisName { get; set; }
 }
 
 public sealed class Topic

@@ -28,6 +28,7 @@
             <TabControl x:Name="Tabs">
                 <TabItem x:Name="PopupTab" Header="Lernen"/>
                 <TabItem x:Name="PlanTab" Header="Lernplan"/>
+                <TabItem x:Name="TimetableTab" Header="Stundenplan"/>
                 <TabItem x:Name="CalendarTab" Header="Kalender"/>
                 <TabItem x:Name="SubjectsTab" Header="Fächer und Noten"/>
                 <TabItem x:Name="StatsTab" Header="Statistik"/>
