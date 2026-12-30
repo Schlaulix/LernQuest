@@ -5,6 +5,8 @@ using LernQuest.Core;
 
 namespace LernQuest.App;
 
+public enum Theme { System, Hell, Dunkel }
+
 public enum Corner { ObenRechts, ObenLinks, UntenRechts, UntenLinks }
 
 public sealed class AppSettings
@@ -12,6 +14,7 @@ public sealed class AppSettings
     public int MinMinutes { get; set; } = 3;
     public int MaxMinutes { get; set; } = 15;
     public Corner Corner { get; set; } = Corner.ObenRechts;
+    public Theme Theme { get; set; } = Theme.System;
     public Key[] AnswerKeys { get; set; } = DefaultAnswerKeys;
     public Key ContinueKey { get; set; } = Key.F10;
     /// <summary>Arbeit, deren Karten als Pop-up kommen. Leer = Testfragen.</summary>

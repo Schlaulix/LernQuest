@@ -20,7 +20,7 @@ public partial class CalendarView : UserControl
         InitializeComponent();
         _store = store;
         foreach (var day in new[] { "Mo", "Di", "Mi", "Do", "Fr", "Sa", "So" })
-            WeekdayRow.Children.Add(new TextBlock { Text = day, FontSize = 12, Foreground = Res("Muted"), Margin = new Thickness(8, 0, 0, 0) });
+            WeekdayRow.Children.Add(new TextBlock { Text = day, FontSize = 12, Margin = new Thickness(8, 0, 0, 0) }.Paint(TextBlock.ForegroundProperty, "Muted"));
         store.Changed += Refresh;
         // Die App läuft oft über Mitternacht, darum beim Öffnen neu zeichnen.
         IsVisibleChanged += (_, _) => { if (IsVisible) Refresh(); };
@@ -50,9 +50,8 @@ public partial class CalendarView : UserControl
         var number = new TextBlock
         {
             Text = date.Day.ToString(), FontSize = 13,
-            FontWeight = date == Today ? FontWeights.Bold : FontWeights.Normal,
-            Foreground = date == Today ? Res("Accent") : inMonth ? Brushes.Black : Brushes.Gray
-        };
+            FontWeight = date == Today ? FontWeights.Bold : FontWeights.Normal
+        }.Paint(TextBlock.ForegroundProperty, date == Today ? "AccentText" : inMonth ? "Text" : "Faint");
         var button = new Button
         {
             Content = number, Style = (Style)FindResource("Quiet"), Padding = new Thickness(8, 4, 4, 4),
@@ -92,12 +91,8 @@ public partial class CalendarView : UserControl
             chips.Children.Add(more);
         }
 
-        return new Border
-        {
-            BorderBrush = Res("Line"), BorderThickness = new Thickness(0, 0, 1, 1),
-            Background = inMonth ? Brushes.White : Brushes.Transparent,
-            Child = new Grid { Children = { button, chips } }
-        };
+        var cell = new Border { BorderThickness = new Thickness(0, 0, 1, 1), Child = new Grid { Children = { button, chips } } }.Paint(Border.BorderBrushProperty, "Line");
+        return inMonth ? cell.Paint(Border.BackgroundProperty, "Surface") : cell;
     }
 
     private Button UpcomingCard(Exam exam)
@@ -109,20 +104,20 @@ public partial class CalendarView : UserControl
         text.Children.Add(new TextBlock { Text = $"{exam.Date.ToString("ddd, d. MMMM", _store.Culture)} · {Ui.DaysText(days)}", Margin = new Thickness(0, 2, 0, 0) });
         text.Children.Add(new TextBlock
         {
-            Foreground = Res("Muted"), FontSize = 12, Margin = new Thickness(0, 2, 0, 0),
+            FontSize = 12, Margin = new Thickness(0, 2, 0, 0),
             Text = days < 0 ? "Note fehlt noch"
                 : exam.Topics.Count == 0 ? "Noch keine Themen eingetragen"
                 : $"{done} von {exam.Topics.Count} Themen sitzen"
-        });
+        }.Paint(TextBlock.ForegroundProperty, "Muted"));
         var row = new DockPanel();
         var bar = new Border { Width = 4, CornerRadius = new CornerRadius(2), Background = _store.ColorOf(exam.SubjectId), Margin = new Thickness(0, 0, 10, 0) };
         row.Children.Add(bar);
         row.Children.Add(text);
         var card = new Button
         {
-            Content = row, HorizontalContentAlignment = HorizontalAlignment.Stretch, BorderBrush = Res("Line"),
+            Content = row, HorizontalContentAlignment = HorizontalAlignment.Stretch,
             Padding = new Thickness(10), Margin = new Thickness(0, 0, 0, 8)
-        };
+        }.Paint(Button.BorderBrushProperty, "Line");
         card.Click += (_, _) => Open(exam.Date, exam);
         return card;
     }
@@ -130,7 +125,6 @@ public partial class CalendarView : UserControl
     private void Open(DateOnly date, Exam? exam) => Ui.ShowDialog(new ExamDialog(_store, date, exam), this);
 
     private string SubjectName(Exam exam) => _store.Data.SubjectOf(exam.SubjectId)?.Name ?? "Unbekannt";
-    private Brush Res(string key) => (Brush)FindResource(key);
 
     private void OnAdd(object sender, RoutedEventArgs e) => Open(Today.AddDays(7), null);
     private void OnPrev(object sender, RoutedEventArgs e) => Go(_month.AddMonths(-1));

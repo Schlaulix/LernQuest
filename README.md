@@ -10,6 +10,7 @@ Windows-App für Schülerinnen und Schüler, die gern Videospiele spielen. Währ
 - **Eigene Karten:** auch ohne KI, mit Text oder Bildausschnitt aus den Unterlagen.
 - **Schule:** Fächer, Prüfungskalender und Noten für Österreich und Deutschland.
 - **Dranbleiben:** Erinnerungen vor Prüfungen, Statistik, Autostart und Symbol neben der Uhr.
+- **Aussehen:** hell, dunkel oder wie Windows. Pop-ups erscheinen auf dem Bildschirm, den du gerade benutzt.
 
 ## Starten
 

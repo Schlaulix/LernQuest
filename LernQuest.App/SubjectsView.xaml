@@ -4,29 +4,29 @@
     <Grid Margin="24,16,24,24">
         <Grid.ColumnDefinitions><ColumnDefinition Width="290"/><ColumnDefinition/></Grid.ColumnDefinitions>
         <DockPanel Margin="0,0,24,0">
-            <TextBlock DockPanel.Dock="Top" Text="Schulsystem" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,4"/>
+            <TextBlock DockPanel.Dock="Top" Text="Schulsystem" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,4"/>
             <ComboBox x:Name="SystemBox" DockPanel.Dock="Top" DisplayMemberPath="Value" SelectedValuePath="Key" SelectionChanged="OnSystemChanged"/>
             <TextBlock x:Name="OverallText" DockPanel.Dock="Top" FontSize="20" FontWeight="SemiBold" Margin="0,16,0,8"/>
             <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                 <Button x:Name="AddSubjectButton" Content="Fach anlegen" DockPanel.Dock="Right" Margin="8,0,0,0" Click="OnAddSubject"/>
                 <TextBox x:Name="NewSubjectBox" TextChanged="OnNewSubjectChanged" KeyDown="OnNewSubjectKey" VerticalContentAlignment="Center" MaxLength="40"/>
             </DockPanel>
-            <TextBlock x:Name="SubjectError" DockPanel.Dock="Bottom" Foreground="{StaticResource Danger}" TextWrapping="Wrap"/>
-            <ListBox x:Name="SubjectList" BorderBrush="{StaticResource Line}" HorizontalContentAlignment="Stretch"
+            <TextBlock x:Name="SubjectError" DockPanel.Dock="Bottom" Foreground="{DynamicResource Danger}" TextWrapping="Wrap"/>
+            <ListBox x:Name="SubjectList" BorderBrush="{DynamicResource Line}" HorizontalContentAlignment="Stretch"
                      SelectionChanged="OnSubjectSelected" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
         </DockPanel>
         <DockPanel x:Name="DetailPanel" Grid.Column="1">
             <DockPanel DockPanel.Dock="Top" LastChildFill="False">
                 <TextBlock x:Name="SubjectTitle" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" MaxWidth="260" TextTrimming="CharacterEllipsis"/>
                 <Button x:Name="AddGradeButton" Content="Note eintragen" Style="{StaticResource Primary}" DockPanel.Dock="Right" Click="OnAddGrade"/>
-                <Button x:Name="DeleteSubjectButton" Content="Fach löschen" Foreground="{StaticResource Danger}" DockPanel.Dock="Right" Margin="0,0,8,0" Click="OnDeleteSubject"/>
+                <Button x:Name="DeleteSubjectButton" Content="Fach löschen" Foreground="{DynamicResource Danger}" DockPanel.Dock="Right" Margin="0,0,8,0" Click="OnDeleteSubject"/>
             </DockPanel>
-            <TextBlock x:Name="DetailHint" DockPanel.Dock="Top" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,8"/>
+            <TextBlock x:Name="DetailHint" DockPanel.Dock="Top" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,8,0,8"/>
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel x:Name="GradesPanel"/>
             </ScrollViewer>
         </DockPanel>
-        <TextBlock x:Name="EmptyText" Grid.Column="1" Foreground="{StaticResource Muted}" TextWrapping="Wrap" MaxWidth="320"
+        <TextBlock x:Name="EmptyText" Grid.Column="1" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" MaxWidth="320"
                    HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/>
     </Grid>
 </UserControl>

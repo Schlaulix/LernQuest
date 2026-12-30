@@ -36,7 +36,7 @@ public partial class SubjectsView : UserControl
         {
             var average = data.Average(s.Id, _store.System);
             var row = new DockPanel { Margin = new Thickness(4, 6, 4, 6) };
-            var value = new TextBlock { Text = average is { } a ? scale.FormatAverage(a) : "", Foreground = Res("Muted") };
+            var value = new TextBlock { Text = average is { } a ? scale.FormatAverage(a) : "" }.Paint(TextBlock.ForegroundProperty, "Muted");
             DockPanel.SetDock(value, Dock.Right);
             row.Children.Add(value);
             row.Children.Add(new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(5), Background = _store.ColorOf(s.Id), Margin = new Thickness(0, 0, 8, 0) });
@@ -75,19 +75,19 @@ public partial class SubjectsView : UserControl
 
         var text = new StackPanel();
         text.Children.Add(new TextBlock { Text = g.Title, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
-        text.Children.Add(new TextBlock { Text = string.Join(" · ", details), Foreground = Res("Muted"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+        text.Children.Add(new TextBlock { Text = string.Join(" · ", details), FontSize = 12, TextWrapping = TextWrapping.Wrap }.Paint(TextBlock.ForegroundProperty, "Muted"));
         var row = new DockPanel();
         row.Children.Add(new TextBlock
         {
             Text = GradeScale.For(g.System).Find(g.Value)?.Short ?? "?", FontSize = 20, FontWeight = FontWeights.SemiBold,
-            Width = 58, VerticalAlignment = VerticalAlignment.Center, Foreground = active ? Brushes.Black : Res("Muted")
-        });
+            Width = 58, VerticalAlignment = VerticalAlignment.Center
+        }.Paint(TextBlock.ForegroundProperty, active ? "Text" : "Muted"));
         row.Children.Add(text);
         var button = new Button
         {
-            Content = row, HorizontalContentAlignment = HorizontalAlignment.Stretch, BorderBrush = Res("Line"),
+            Content = row, HorizontalContentAlignment = HorizontalAlignment.Stretch,
             Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 6)
-        };
+        }.Paint(Button.BorderBrushProperty, "Line");
         button.Click += (_, _) =>
         {
             var exam = _store.Data.Exams.FirstOrDefault(e => e.Id == g.ExamId);
@@ -138,6 +138,4 @@ public partial class SubjectsView : UserControl
     {
         if (_selected is { } id) Ui.ShowDialog(new GradeDialog(_store, id), this);
     }
-
-    private Brush Res(string key) => (Brush)FindResource(key);
 }

@@ -18,17 +18,17 @@ public partial class PopupWindow : Window
 
     private readonly Card _card;
     private readonly Corner _corner;
-    private readonly IntPtr _monitor;
-    private readonly DispatcherTimer _topmost = new() { Interval = TimeSpan.FromSeconds(2) };
+    private readonly DispatcherTimer _follow = new() { Interval = TimeSpan.FromSeconds(0.5) };
+    private IntPtr _monitor;
+
+    /// <summary>Austauschbar, damit Tests ohne Fokuswechsel laufen.</summary>
+    internal static Func<IntPtr> Monitor { get; set; } = TestMode.Active ? TestMode.SecondMonitor : Native.FocusedMonitor;
 
     public PopupWindow(Card card, AppSettings settings)
     {
         InitializeComponent();
         _card = card;
         _corner = settings.Corner;
-        _monitor = TestMode.Active
-            ? TestMode.SecondMonitor()
-            : Native.MonitorFromWindow(Native.GetForegroundWindow(), 2);
 
         SubjectText.Text = card.IsQuestion ? card.Subject : card.Subject + " · Kurz gemerkt";
         QuestionText.Text = card.Text;
@@ -45,8 +45,9 @@ public partial class PopupWindow : Window
 
         SizeChanged += (_, _) => Place();
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(Place);
-        _topmost.Tick += (_, _) => Place(); // manche Spiele drängen sich wieder nach vorne
-        Closed += (_, _) => _topmost.Stop();
+        // Wandert mit auf den Bildschirm, den man gerade benutzt. Manche Spiele drängen sich außerdem wieder nach vorne.
+        _follow.Tick += (_, _) => Place();
+        Closed += (_, _) => _follow.Stop();
     }
 
     /// <summary>Zeigt die Lösung. chosen = null bedeutet „Weiß ich nicht“.</summary>
@@ -75,12 +76,14 @@ public partial class PopupWindow : Window
         Native.SetWindowLong(hwnd, Native.GWL_EXSTYLE, Native.GetWindowLong(hwnd, Native.GWL_EXSTYLE)
             | Native.WS_EX_NOACTIVATE | Native.WS_EX_TRANSPARENT | Native.WS_EX_TOOLWINDOW);
         Place();
-        _topmost.Start();
+        _follow.Start();
     }
 
     // Rechnet in echten Pixeln, damit es auch bei Skalierung und mehreren Monitoren stimmt.
-    private void Place()
+    internal void Place()
     {
+        if (Monitor() is var focused && focused != IntPtr.Zero) _monitor = focused;
+        else if (_monitor == IntPtr.Zero) _monitor = Native.MonitorFromPoint(default, 1); // Hauptbildschirm
         var hwnd = new WindowInteropHelper(this).Handle;
         var info = new Native.MONITORINFO { Size = Marshal.SizeOf<Native.MONITORINFO>() };
         if (hwnd == IntPtr.Zero || !Native.GetMonitorInfo(_monitor, ref info) ||

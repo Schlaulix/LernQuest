@@ -11,7 +11,7 @@
                     <TextBlock Text="Beantwortete Fragen, letzte 14 Tage" FontSize="16" FontWeight="SemiBold"/>
                     <StackPanel x:Name="Legend" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"/>
                 </DockPanel>
-                <Border Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="16,14,16,10">
+                <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6" Padding="16,14,16,10">
                     <Grid x:Name="Chart"/>
                 </Border>
                 <Expander x:Name="TableExpander" Header="Als Tabelle" Margin="0,8,0,0">

@@ -36,6 +36,9 @@ public partial class PopupView : UserControl, IDisposable
         _store = store;
         _settings = Storage.Load<AppSettings>("einstellungen.json");
         _settings.Repair();
+        Appearance.Apply(_settings.Theme);
+        ThemeBox.ItemsSource = new Dictionary<Theme, string> { [Theme.System] = "Wie Windows", [Theme.Hell] = "Hell", [Theme.Dunkel] = "Dunkel" };
+        ThemeBox.SelectedValue = _settings.Theme;
         _controller = new PopupController(_settings, Scheduler());
         _controller.Changed += Refresh;
         _controller.BeforePopup += () => _controller.UseCards(Scheduler());
@@ -234,6 +237,14 @@ public partial class PopupView : UserControl, IDisposable
         if (_loading) return;
         _settings.Corner = (Corner)CornerBox.SelectedValue;
         Storage.Save("einstellungen.json", _settings);
+    }
+
+    private void OnThemeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading) return;
+        _settings.Theme = (Theme)ThemeBox.SelectedValue;
+        SaveSettings();
+        Appearance.Apply(_settings.Theme);
     }
 
     private void OnKeyChanged(object sender, SelectionChangedEventArgs e)

@@ -11,13 +11,13 @@
                 <Button x:Name="PrevButton" Content="Zurück" DockPanel.Dock="Right" Click="OnPrev"/>
             </DockPanel>
             <UniformGrid x:Name="WeekdayRow" DockPanel.Dock="Top" Rows="1" Columns="7" Margin="0,0,0,4"/>
-            <Border BorderBrush="{StaticResource Line}" BorderThickness="1,1,0,0">
+            <Border BorderBrush="{DynamicResource Line}" BorderThickness="1,1,0,0">
                 <UniformGrid x:Name="DaysGrid" Rows="6" Columns="7"/>
             </Border>
         </DockPanel>
         <DockPanel Grid.Column="1">
             <Button x:Name="AddButton" DockPanel.Dock="Top" Content="Arbeit eintragen" Style="{StaticResource Primary}" Click="OnAdd"/>
-            <TextBlock x:Name="HintText" DockPanel.Dock="Top" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+            <TextBlock x:Name="HintText" DockPanel.Dock="Top" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,12,0,0"/>
             <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
                 <StackPanel x:Name="UpcomingPanel"/>
             </ScrollViewer>

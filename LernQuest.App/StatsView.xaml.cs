@@ -9,7 +9,7 @@ public partial class StatsView : UserControl
 {
     private const int DayCount = 14, PlotHeight = 130;
     // Blau und Orange sind auch bei Farbenblindheit gut zu unterscheiden, Grün und Rot nicht.
-    private static readonly Brush Right = Frozen("#2F5FD0"), Wrong = Frozen("#D9730D"), Track = Frozen("#DCE5F8");
+    private const string Right = "ChartRight", Wrong = "ChartWrong", Track = "ChartTrack";
 
     private readonly SchoolStore _store;
     private readonly PopupView _popups;
@@ -24,7 +24,7 @@ public partial class StatsView : UserControl
         IsVisibleChanged += (_, _) => { if (IsVisible) Refresh(); };
     }
 
-    private void Refresh()
+    internal void Refresh()
     {
         var days = Statistics.LastDays(_popups.Progress, Today, DayCount);
         var week = days.TakeLast(7).ToList();
@@ -57,7 +57,7 @@ public partial class StatsView : UserControl
             var label = Muted(value.ToString());
             (label.VerticalAlignment, label.HorizontalAlignment, label.Margin) = (VerticalAlignment.Bottom, HorizontalAlignment.Right, new Thickness(0, 0, 8, bottom - 8));
             Chart.Children.Add(label);
-            var line = new Border { Height = 1, Background = Res("Line"), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, bottom) };
+            var line = new Border { Height = 1, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, bottom) }.Paint(Border.BackgroundProperty, "Line");
             Grid.SetColumn(line, 1);
             Grid.SetColumnSpan(line, DayCount);
             Chart.Children.Add(line);
@@ -87,11 +87,11 @@ public partial class StatsView : UserControl
             Chart.Children.Add(day);
         }
 
-        Border Bar(Brush color, int value, bool top, bool gap = false) => new()
+        Border Bar(string color, int value, bool top, bool gap = false) => new Border
         {
-            Background = color, Height = Math.Max(2, (double)value / max * PlotHeight - (gap ? 2 : 0)),
+            Height = Math.Max(2, (double)value / max * PlotHeight - (gap ? 2 : 0)),
             CornerRadius = top ? new CornerRadius(4, 4, 0, 0) : default, Margin = new Thickness(0, gap ? 2 : 0, 0, 0)
-        };
+        }.Paint(Border.BackgroundProperty, color);
     }
 
     /// <summary>Glatte Achsenschritte: 5, 10, 20, 50, 100 …</summary>
@@ -145,10 +145,10 @@ public partial class StatsView : UserControl
                 var meter = new Grid { Height = 6, Margin = new Thickness(0, 4, 0, 12) };
                 meter.ColumnDefinitions.Add(new() { Width = new GridLength(share, GridUnitType.Star) });
                 meter.ColumnDefinitions.Add(new() { Width = new GridLength(1 - share, GridUnitType.Star) });
-                var track = new Border { Background = Track, CornerRadius = new CornerRadius(3) };
+                var track = new Border { CornerRadius = new CornerRadius(3) }.Paint(Border.BackgroundProperty, Track);
                 Grid.SetColumnSpan(track, 2);
                 meter.Children.Add(track);
-                if (share > 0) meter.Children.Add(new Border { Background = Right, CornerRadius = new CornerRadius(3) });
+                if (share > 0) meter.Children.Add(new Border { CornerRadius = new CornerRadius(3) }.Paint(Border.BackgroundProperty, Right));
                 TopicsPanel.Children.Add(meter);
             }
         }
@@ -180,28 +180,21 @@ public partial class StatsView : UserControl
         text.Children.Add(new TextBlock { Text = value, FontSize = 28, FontWeight = FontWeights.SemiBold });
         return new Border
         {
-            Background = Brushes.White, BorderBrush = Res("Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
+            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
             Padding = new Thickness(16, 10, 16, 10), Margin = new Thickness(0, 0, 12, 0), Child = text
-        };
+        }.Paint(Border.BackgroundProperty, "Surface").Paint(Border.BorderBrushProperty, "Line");
     }
 
-    private StackPanel LegendItem(Brush color, string text) => new()
+    private StackPanel LegendItem(string color, string text) => new()
     {
         Orientation = Orientation.Horizontal, Margin = new Thickness(16, 0, 0, 0),
         Children =
         {
-            new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(2), Background = color, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center },
+            new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(2), Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center }.Paint(Border.BackgroundProperty, color),
             Muted(text)
         }
     };
 
-    private TextBlock Muted(string text) => new() { Text = text, FontSize = 12, Foreground = Res("Muted"), TextWrapping = TextWrapping.Wrap };
-    private Brush Res(string key) => (Brush)FindResource(key);
-
-    private static Brush Frozen(string hex)
-    {
-        var b = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
-        b.Freeze();
-        return b;
-    }
+    private TextBlock Muted(string text) =>
+        new TextBlock { Text = text, FontSize = 12, TextWrapping = TextWrapping.Wrap }.Paint(TextBlock.ForegroundProperty, "Muted");
 }

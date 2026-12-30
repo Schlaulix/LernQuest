@@ -58,6 +58,7 @@ public static class Ui
 
     public static Action<Window, DependencyObject> ShowDialog { get; set; } = (dialog, owner) =>
     {
+        Appearance.Track(dialog);
         dialog.Owner = Window.GetWindow(owner);
         dialog.ShowDialog();
     };

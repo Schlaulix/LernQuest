@@ -12,11 +12,11 @@
                 <TextBox x:Name="FocusBox" Height="56" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" MaxLength="500" LostFocus="OnFocusLost"/>
                 <DockPanel Margin="0,14,0,0">
                     <Button x:Name="AiButton" Content="KI ändern" DockPanel.Dock="Right" VerticalAlignment="Top" Margin="8,0,0,0" Click="OnAiSettings"/>
-                    <TextBlock x:Name="AiText" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="AiText" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"/>
                 </DockPanel>
                 <Button x:Name="CreateButton" Content="Mit KI erstellen" Margin="0,14,0,0" Click="OnCreate"/>
                 <StackPanel x:Name="ProgressPanel" Visibility="Collapsed" Margin="0,10,0,0">
-                    <ProgressBar x:Name="Progress" Height="6" Maximum="1" BorderThickness="0" Foreground="{StaticResource Accent}"/>
+                    <ProgressBar x:Name="Progress" Height="6" Maximum="1" BorderThickness="0" Foreground="{DynamicResource Accent}"/>
                     <DockPanel Margin="0,6,0,0">
                         <Button x:Name="CancelButton" Content="Abbrechen" DockPanel.Dock="Right" Click="OnCancel"/>
                         <TextBlock x:Name="ProgressText" VerticalAlignment="Center" TextWrapping="Wrap"/>
@@ -31,9 +31,9 @@
                 <Button x:Name="TeamsButton" Content="Aus Teams" Margin="8,0,0,0" Click="OnTeams"/>
                 <Button x:Name="OneNoteButton" Content="Aus OneNote" Margin="8,0,0,0" Click="OnOneNote"/>
             </StackPanel>
-            <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Background="White" CornerRadius="6">
+            <Border BorderBrush="{DynamicResource Line}" BorderThickness="1" Background="{DynamicResource Surface}" CornerRadius="6">
                 <Grid>
-                    <TextBlock x:Name="DropHint" Text="Oder PDF, Word, PowerPoint und Textdateien hierher ziehen" Foreground="{StaticResource Muted}"
+                    <TextBlock x:Name="DropHint" Text="Oder PDF, Word, PowerPoint und Textdateien hierher ziehen" Foreground="{DynamicResource Muted}"
                                TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="16"/>
                     <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="FilesPanel" Margin="10,6"/></ScrollViewer>
                 </Grid>
@@ -46,7 +46,7 @@
             </DockPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ResultPanel"/></ScrollViewer>
         </DockPanel>
-        <TextBlock x:Name="EmptyText" Grid.Column="1" Foreground="{StaticResource Muted}" TextWrapping="Wrap" MaxWidth="340"
+        <TextBlock x:Name="EmptyText" Grid.Column="1" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" MaxWidth="340"
                    HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/>
     </Grid>
 </UserControl>

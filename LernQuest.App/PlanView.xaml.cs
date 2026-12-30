@@ -110,8 +110,8 @@ public partial class PlanView : UserControl
             box.Children.Add(new TextBlock
             {
                 Text = $"{day.Date.ToString("dddd, d. MMMM", _store.Culture)} · {Ui.DaysText(day.Date.DayNumber - Today.DayNumber)}",
-                FontWeight = FontWeights.SemiBold, Foreground = day.Date == Today ? Res("Accent") : Brushes.Black
-            });
+                FontWeight = FontWeights.SemiBold
+            }.Paint(TextBlock.ForegroundProperty, day.Date == Today ? "AccentText" : "Text"));
             if (day.Review) box.Children.Add(new TextBlock { Text = "Alles wiederholen", Margin = new Thickness(0, 4, 0, 0) });
             else
                 foreach (var topic in set.Topics.Where(t => day.Topics.Contains(t.Name)))
@@ -127,9 +127,9 @@ public partial class PlanView : UserControl
                 }
             ResultPanel.Children.Add(new Border
             {
-                Background = Brushes.White, BorderBrush = Res("Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
+                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
                 Padding = new Thickness(12, 8, 12, 10), Margin = new Thickness(0, 0, 0, 8), Child = box
-            });
+            }.Paint(Border.BackgroundProperty, "Surface").Paint(Border.BorderBrushProperty, "Line"));
         }
 
         ResultPanel.Children.Add(new TextBlock { Text = $"Karten ({set.Cards.Count})", FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 6) });
@@ -361,7 +361,7 @@ public partial class PlanView : UserControl
     private void Message(string text, bool error = false)
     {
         MessageText.Text = text;
-        MessageText.Foreground = error ? Res("Danger") : Brushes.Black;
+        MessageText.Paint(TextBlock.ForegroundProperty, error ? "Danger" : "Text");
     }
 
     private void OnExamChanged(object sender, SelectionChangedEventArgs e)
@@ -407,6 +407,5 @@ public partial class PlanView : UserControl
     }
 
     private TextBlock Muted(string text, Thickness margin = default) =>
-        new() { Text = text, FontSize = 12, Foreground = Res("Muted"), TextWrapping = TextWrapping.Wrap, Margin = margin };
-    private Brush Res(string key) => (Brush)FindResource(key);
+        new TextBlock { Text = text, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = margin }.Paint(TextBlock.ForegroundProperty, "Muted");
 }

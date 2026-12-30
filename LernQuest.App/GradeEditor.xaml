@@ -15,12 +15,12 @@
             <TextBox x:Name="PointsBox" Width="60" TextChanged="OnPointsChanged"/>
             <TextBlock Text="von" Margin="8,0" VerticalAlignment="Center"/>
             <TextBox x:Name="MaxBox" Width="60" TextChanged="OnPointsChanged"/>
-            <TextBlock x:Name="PercentText" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+            <TextBlock x:Name="PercentText" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
         </StackPanel>
         <TextBlock Grid.Row="2" Text="Gewichtung" VerticalAlignment="Center"/>
         <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
             <TextBox x:Name="WeightBox" Width="60" Text="1"/>
-            <TextBlock Text="fach, 2 zählt doppelt" Margin="8,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+            <TextBlock Text="fach, 2 zählt doppelt" Margin="8,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
         </StackPanel>
     </Grid>
 </UserControl>
