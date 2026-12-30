@@ -19,7 +19,8 @@ public partial class PlanView : UserControl
     private readonly HashSet<string> _open = []; // aufgeklappte Themen
     private bool _selecting;
     private readonly HashSet<string> _picked = []; // Ids der angehakten Karten
-    private readonly List<(CheckBox Topic, List<CheckBox> Cards)> _checks = [];
+    private readonly List<(CheckBox Box, List<string> Ids)> _topicChecks = [];
+    private readonly List<CheckBox> _cardChecks = [];
 
     /// <summary>Läuft gerade eine Erstellung, lässt sich hier auf ihr Ende warten.</summary>
     public Task Work { get; private set; } = Task.CompletedTask;
@@ -79,7 +80,8 @@ public partial class PlanView : UserControl
         SelectButton.Visibility = set.Cards.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         SelectButton.Content = _selecting ? "Fertig" : "Auswählen";
         SelectPanel.Visibility = _selecting ? Visibility.Visible : Visibility.Collapsed;
-        _checks.Clear();
+        _topicChecks.Clear();
+        _cardChecks.Clear();
         CreateButton.IsEnabled = !busy && set.Materials.Any(m => m.Characters > 0);
         CreateButton.Content = set.Cards.Any(c => !c.Own) ? "Mit KI neu erstellen" : "Mit KI erstellen";
         ProgressPanel.Visibility = _running is not null ? Visibility.Visible : Visibility.Collapsed;
@@ -139,9 +141,13 @@ public partial class PlanView : UserControl
                     DockPanel.SetDock(state, Dock.Right);
                     line.Children.Add(change);
                     line.Children.Add(state);
-                    line.Children.Add(new TextBlock { Text = topic.Name, TextWrapping = TextWrapping.Wrap });
+                    var ids = set.Cards.Where(c => c.Topic == topic.Name).Select(c => c.Card.Id).ToList();
+                    var check = new CheckBox { Tag = topic.Name, IsEnabled = !Busy, VerticalContentAlignment = VerticalAlignment.Center, Content = new TextBlock { Text = topic.Name, TextWrapping = TextWrapping.Wrap } };
+                    check.Click += (_, _) => PickTopic(topic.Name, ids, check.IsChecked == true);
+                    _topicChecks.Add((check, ids));
+                    line.Children.Add(check);
                     box.Children.Add(line);
-                    if (topic.Goal != "") box.Children.Add(Muted(topic.Goal));
+                    if (topic.Goal != "") box.Children.Add(Muted(topic.Goal, new Thickness(23, 0, 0, 0)));
                 }
             ResultPanel.Children.Add(new Border
             {
@@ -155,7 +161,6 @@ public partial class PlanView : UserControl
         {
             var cards = set.Cards.Where(c => c.Topic == topic.Name).ToList();
             var list = new StackPanel { Margin = new Thickness(24, 4, 0, 8) };
-            var checks = new List<CheckBox>();
             foreach (var c in cards)
             {
                 var row = CardRow(set, c);
@@ -165,7 +170,7 @@ public partial class PlanView : UserControl
                     System.Windows.Automation.AutomationProperties.SetName(check, c.Card.Text);
                     check.Click += (_, _) => Pick([c.Card.Id], check.IsChecked == true);
                     row.Children.Insert(0, check);
-                    checks.Add(check);
+                    _cardChecks.Add(check);
                 }
                 list.Children.Add(row);
             }
@@ -176,7 +181,7 @@ public partial class PlanView : UserControl
                 System.Windows.Automation.AutomationProperties.SetName(all, $"Alle Karten zu {topic.Name}");
                 all.Click += (_, _) => Pick(cards.Select(c => c.Card.Id), all.IsChecked == true);
                 header = new StackPanel { Orientation = Orientation.Horizontal, Children = { all, new TextBlock { Text = (string)header, VerticalAlignment = VerticalAlignment.Center } } };
-                _checks.Add((all, checks));
+                _topicChecks.Add((all, [.. cards.Select(c => c.Card.Id)]));
             }
             var expander = new Expander { Header = header, Content = list, Margin = new Thickness(0, 0, 0, 4), IsExpanded = _open.Contains(topic.Name) };
             expander.Expanded += (_, _) => _open.Add(topic.Name);
@@ -191,17 +196,27 @@ public partial class PlanView : UserControl
         ShowSelection();
     }
 
+    /// <summary>Ein Häkchen im Tagesplan schaltet die Auswahl von selbst ein.</summary>
+    private void PickTopic(string topic, List<string> ids, bool on)
+    {
+        if (on) _picked.UnionWith(ids); else _picked.ExceptWith(ids);
+        if (_selecting) { ShowSelection(); return; }
+        _selecting = true;
+        ShowExam();
+        _topicChecks.FirstOrDefault(c => topic.Equals(c.Box.Tag)).Box?.Focus(); // die Ansicht ist neu, die Tastatur bleibt am selben Thema
+    }
+
     private void ShowSelection()
     {
-        foreach (var (topic, cards) in _checks)
+        foreach (var c in _cardChecks) c.IsChecked = _picked.Contains((string)c.Tag);
+        foreach (var (box, ids) in _topicChecks)
         {
-            foreach (var c in cards) c.IsChecked = _picked.Contains((string)c.Tag);
-            var on = cards.Count(c => c.IsChecked == true);
-            topic.IsChecked = on == 0 ? false : on == cards.Count ? true : null;
+            var on = ids.Count(_picked.Contains);
+            box.IsChecked = on == 0 ? false : on == ids.Count ? true : null;
         }
         SelectText.Text = _picked.Count == 0 ? "Hake Karten oder ganze Themen an." : $"{Cards(_picked.Count)} ausgewählt";
         DeleteButton.IsEnabled = MoveButton.IsEnabled = _picked.Count > 0;
-        AllButton.Content = _picked.Count > 0 && _picked.Count == _checks.Sum(c => c.Cards.Count) ? "Keine" : "Alle";
+        AllButton.Content = _picked.Count > 0 && _picked.Count == _cardChecks.Count ? "Keine" : "Alle";
     }
 
     private static string Cards(int count) => count == 1 ? "1 Karte" : $"{count} Karten";
@@ -249,7 +264,7 @@ public partial class PlanView : UserControl
     }
 
     private void OnSelectAll(object sender, RoutedEventArgs e) =>
-        Pick(_checks.SelectMany(c => c.Cards).Select(c => (string)c.Tag).ToList(), (string)AllButton.Content == "Alle");
+        Pick(_cardChecks.Select(c => (string)c.Tag).ToList(), (string)AllButton.Content == "Alle");
 
     private void OnDeleteSelected(object sender, RoutedEventArgs e) => Delete(Cards(_picked.Count), [.. _picked]);
 

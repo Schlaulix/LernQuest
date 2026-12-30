@@ -134,10 +134,21 @@ public class AppearanceTests
         var confirm = Ui.Confirm;
         try
         {
-            Assert.Empty(Boxes(view.ResultPanel));
+            // Häkchen im Tagesplan: ohne „Auswählen“, die Leiste kommt von selbst
+            List<CheckBox> Days() => [.. view.ResultPanel.Children.OfType<Border>().SelectMany(Boxes)];
+            List<CheckBox> CardBoxes() => [.. view.ResultPanel.Children.OfType<Expander>().SelectMany(Boxes)];
+            Assert.Equal((3, 0, Visibility.Collapsed), (Days().Count, CardBoxes().Count, view.SelectPanel.Visibility));
+            Tick(Days()[1], true);
+            Assert.Equal(("3 Karten ausgewählt", Visibility.Visible), (view.SelectText.Text, view.SelectPanel.Visibility));
+            Assert.Equal([false, true, false], Days().Select(b => b.IsChecked == true));
+            Tick(CardBoxes()[5], false); // eine Karte von „Schall“ doch nicht
+            Assert.Null(Days()[1].IsChecked);
+            Click(view.SelectButton);
+            Assert.All(Days(), b => Assert.False(b.IsChecked)); // „Fertig“ hebt die Auswahl auf
+
             Click(view.SelectButton);
             Assert.False(view.DeleteButton.IsEnabled);
-            var boxes = Boxes(view.ResultPanel); // je Thema: Thema, dann drei Karten
+            var boxes = CardBoxes(); // je Thema: Thema, dann drei Karten
             Assert.Equal(12, boxes.Count);
             Tick(boxes[0], true);
             Assert.All(boxes[1..4], b => Assert.True(b.IsChecked));
@@ -151,7 +162,7 @@ public class AppearanceTests
             Click(view.DeleteButton);
             Assert.Equal((9, "2 Karten ausgewählt"), (Set().Cards.Count, view.SelectText.Text));
             Assert.DoesNotContain("selbst angelegt", question);
-            Tick(Boxes(view.ResultPanel)[1], true);
+            Tick(CardBoxes()[1], true);
             Ui.Confirm = q => { question = q; return true; };
             Click(view.DeleteButton);
             Assert.Contains("ist 1 Karte, die du selbst", question);
@@ -160,7 +171,7 @@ public class AppearanceTests
             Assert.Equal(["Schall"], exam.Topics.Select(t => t.Name));
 
             // Verschieben
-            boxes = Boxes(view.ResultPanel);
+            boxes = CardBoxes();
             Tick(boxes[1], true);
             Click(view.MoveButton);
             view.MoveButton.ContextMenu.Items.Cast<MenuItem>().Last().RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
