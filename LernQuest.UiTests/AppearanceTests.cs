@@ -36,7 +36,10 @@ public class AppearanceTests
         var pop = main.Popups;
         foreach (var (theme, dark) in new[] { (Theme.Hell, false), (Theme.Dunkel, true) })
         {
-            pop.ThemeBox.SelectedValue = theme; // so schaltet man auch in der App um, ohne Neustart
+            // Einmal über den Schalter oben, einmal über die Auswahl, beide zeigen danach dasselbe
+            if (dark) { main.ThemeSwitch.IsChecked = true; main.ThemeSwitch.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); }
+            else pop.ThemeBox.SelectedValue = theme;
+            Assert.Equal((theme, dark), ((Theme)pop.ThemeBox.SelectedValue, main.ThemeSwitch.IsChecked == true));
             Assert.Equal((theme, dark), (Storage.Load<AppSettings>("einstellungen.json").Theme, Appearance.Dark));
             foreach (TabItem tab in main.Tabs.Items)
             {
@@ -67,7 +70,7 @@ public class AppearanceTests
         {
             Appearance.WindowsIsDark = () => dark;
             Appearance.Apply(Theme.System);
-            Assert.Equal(dark, Appearance.Dark);
+            Assert.Equal((dark, dark), (Appearance.Dark, main.ThemeSwitch.IsChecked == true));
         }
 
         // Titelleiste: Das Fenster entsteht, bleibt aber unsichtbar
@@ -150,6 +153,7 @@ public class AppearanceTests
             if (o is UIElement u) opacity *= u.Opacity;
             var own = o switch { Border b => b.Background, Panel p => p.Background, _ => null };
             if (own is SolidColorBrush { Color.A: 255 } s) behind = s.Color;
+            if (own is GradientBrush g) behind = g.GradientStops[^1].Color;
             var (text, brush) = o switch
             {
                 TextBlock t => (t.Text, t.Foreground),

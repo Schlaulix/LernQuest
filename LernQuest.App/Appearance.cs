@@ -11,6 +11,7 @@ internal static class Appearance
     private static bool _listening;
 
     public static bool Dark { get; private set; }
+    public static event Action? Changed;
 
     /// <summary>Austauschbar für Tests.</summary>
     internal static Func<bool> WindowsIsDark { get; set; } = () =>
@@ -25,6 +26,7 @@ internal static class Appearance
         var colors = new ResourceDictionary { Source = new Uri($"pack://application:,,,/LernQuest.App;component/Farben.{(Dark ? "Dunkel" : "Hell")}.xaml") };
         foreach (var key in colors.Keys) app.Resources[key] = colors[key];
         foreach (Window window in app.Windows) PaintTitleBar(window);
+        Changed?.Invoke();
 
         if (_listening) return;
         _listening = true;

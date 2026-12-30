@@ -68,9 +68,9 @@ public partial class StatsView : UserControl
             var (date, s) = days[i];
             Chart.ColumnDefinitions.Add(new());
             var bars = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Center, Width = 22 };
-            // Oben „falsch“, darunter „richtig“. Nur das obere Ende ist abgerundet.
-            if (s.Wrong > 0) bars.Children.Add(Bar(Wrong, s.Wrong, top: true));
-            if (s.Correct > 0) bars.Children.Add(Bar(Right, s.Correct, top: s.Wrong == 0, gap: s.Wrong > 0));
+            // Oben „falsch“, darunter „richtig“.
+            if (s.Wrong > 0) bars.Children.Add(Bar(Wrong, s.Wrong));
+            if (s.Correct > 0) bars.Children.Add(Bar(Right, s.Correct, gap: s.Wrong > 0));
             var cell = new Border
             {
                 Background = Brushes.Transparent, Child = bars, // die ganze Spalte reagiert auf die Maus
@@ -87,10 +87,10 @@ public partial class StatsView : UserControl
             Chart.Children.Add(day);
         }
 
-        Border Bar(string color, int value, bool top, bool gap = false) => new Border
+        Border Bar(string color, int value, bool gap = false) => new Border
         {
             Height = Math.Max(2, (double)value / max * PlotHeight - (gap ? 2 : 0)),
-            CornerRadius = top ? new CornerRadius(4, 4, 0, 0) : default, Margin = new Thickness(0, gap ? 2 : 0, 0, 0)
+            Margin = new Thickness(0, gap ? 2 : 0, 0, 0)
         }.Paint(Border.BackgroundProperty, color);
     }
 
@@ -145,10 +145,10 @@ public partial class StatsView : UserControl
                 var meter = new Grid { Height = 6, Margin = new Thickness(0, 4, 0, 12) };
                 meter.ColumnDefinitions.Add(new() { Width = new GridLength(share, GridUnitType.Star) });
                 meter.ColumnDefinitions.Add(new() { Width = new GridLength(1 - share, GridUnitType.Star) });
-                var track = new Border { CornerRadius = new CornerRadius(3) }.Paint(Border.BackgroundProperty, Track);
+                var track = new Border().Paint(Border.BackgroundProperty, Track);
                 Grid.SetColumnSpan(track, 2);
                 meter.Children.Add(track);
-                if (share > 0) meter.Children.Add(new Border { CornerRadius = new CornerRadius(3) }.Paint(Border.BackgroundProperty, Right));
+                if (share > 0) meter.Children.Add(new Border().Paint(Border.BackgroundProperty, Right));
                 TopicsPanel.Children.Add(meter);
             }
         }
@@ -180,7 +180,7 @@ public partial class StatsView : UserControl
         text.Children.Add(new TextBlock { Text = value, FontSize = 28, FontWeight = FontWeights.SemiBold });
         return new Border
         {
-            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
+            BorderThickness = new Thickness(1),
             Padding = new Thickness(16, 10, 16, 10), Margin = new Thickness(0, 0, 12, 0), Child = text
         }.Paint(Border.BackgroundProperty, "Surface").Paint(Border.BorderBrushProperty, "Line");
     }
@@ -190,7 +190,7 @@ public partial class StatsView : UserControl
         Orientation = Orientation.Horizontal, Margin = new Thickness(16, 0, 0, 0),
         Children =
         {
-            new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(2), Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center }.Paint(Border.BackgroundProperty, color),
+            new Border { Width = 10, Height = 10, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center }.Paint(Border.BackgroundProperty, color),
             Muted(text)
         }
     };

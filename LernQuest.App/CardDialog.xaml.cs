@@ -121,7 +121,7 @@ public partial class CardDialog : Window
     private void AddPage(BitmapSource picture)
     {
         var page = _pages.Count;
-        var frame = new Rectangle { StrokeThickness = 2, Fill = new SolidColorBrush(Color.FromArgb(40, 47, 95, 208)), Visibility = Visibility.Collapsed }.Paint(Shape.StrokeProperty, "Accent");
+        var frame = new Rectangle { StrokeThickness = 2, Fill = new SolidColorBrush(Color.FromArgb(50, 245, 130, 32)), Visibility = Visibility.Collapsed }.Paint(Shape.StrokeProperty, "Accent");
         var layer = new Canvas { Background = Brushes.Transparent, Cursor = Cursors.Cross, Children = { frame } };
         _pages.Add((picture, frame));
         Point? start = null;

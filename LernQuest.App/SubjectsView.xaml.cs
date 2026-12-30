@@ -39,7 +39,7 @@ public partial class SubjectsView : UserControl
             var value = new TextBlock { Text = average is { } a ? scale.FormatAverage(a) : "" }.Paint(TextBlock.ForegroundProperty, "Muted");
             DockPanel.SetDock(value, Dock.Right);
             row.Children.Add(value);
-            row.Children.Add(new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(5), Background = _store.ColorOf(s.Id), Margin = new Thickness(0, 0, 8, 0) });
+            row.Children.Add(new Border { Width = 10, Height = 10, Background = _store.ColorOf(s.Id), Margin = new Thickness(0, 0, 8, 0) });
             row.Children.Add(new TextBlock { Text = s.Name, TextTrimming = TextTrimming.CharacterEllipsis });
             SubjectList.Items.Add(new ListBoxItem { Content = row, Tag = s.Id, IsSelected = s.Id == _selected });
         }

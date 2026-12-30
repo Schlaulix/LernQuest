@@ -5,11 +5,11 @@
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ShowActivated="False" Focusable="False" IsHitTestVisible="False"
         FontFamily="Segoe UI" Foreground="#F2F4F8">
-    <Border Background="#F0181B22" BorderBrush="#3A4050" BorderThickness="1" CornerRadius="10" Padding="16,14">
+    <Border Background="#F0202225" BorderBrush="#F58220" BorderThickness="0,3,0,0" Padding="16,14">
         <StackPanel>
-            <TextBlock x:Name="SubjectText" FontSize="12" FontWeight="SemiBold" Foreground="#8FB4FF"/>
+            <TextBlock x:Name="SubjectText" FontSize="12" FontWeight="SemiBold" Foreground="#FFA552"/>
             <TextBlock x:Name="QuestionText" FontSize="16" TextWrapping="Wrap" Margin="0,4,0,8"/>
-            <Border x:Name="ImageBox" Background="White" CornerRadius="6" Padding="6" Margin="0,0,0,8" Visibility="Collapsed">
+            <Border x:Name="ImageBox" Background="White" Padding="6" Margin="0,0,0,8" Visibility="Collapsed">
                 <Image x:Name="CardImage" MaxHeight="260" Stretch="Uniform" StretchDirection="DownOnly"/>
             </Border>
             <StackPanel x:Name="OptionsPanel"/>

@@ -28,8 +28,13 @@ public partial class MainWindow : Window
         SubjectsTab.Content = new SubjectsView(Store);
         StatsTab.Content = new StatsView(Store, Popups);
         Popups.CardsWanted += OpenPlan;
-        Closed += (_, _) => { _plan.Cancel(); Popups.Dispose(); };
+        void ShowTheme() => ThemeSwitch.IsChecked = Appearance.Dark;
+        Appearance.Changed += ShowTheme;
+        ShowTheme();
+        Closed += (_, _) => { Appearance.Changed -= ShowTheme; _plan.Cancel(); Popups.Dispose(); };
     }
+
+    private void OnThemeSwitch(object sender, RoutedEventArgs e) => Popups.SetTheme(ThemeSwitch.IsChecked == true ? Theme.Dunkel : Theme.Hell);
 
     public void Open()
     {

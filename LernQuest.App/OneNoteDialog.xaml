@@ -12,7 +12,7 @@
         </DockPanel>
         <TextBlock x:Name="InfoText" DockPanel.Dock="Bottom" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,8,0,0"
                    Text="Hak einzelne Seiten an oder gleich einen ganzen Abschnitt. Zeichnungen, Handschrift und Bilder kommen als Bild der Seite mit."/>
-        <Border BorderBrush="{DynamicResource Line}" BorderThickness="1" Background="{DynamicResource Surface}" CornerRadius="6">
+        <Border BorderBrush="{DynamicResource Line}" BorderThickness="1" Background="{DynamicResource Surface}">
             <Grid>
                 <TreeView x:Name="Tree" BorderThickness="0" Background="Transparent" Margin="6"/>
                 <TextBlock x:Name="StatusText" Text="OneNote wird gelesen …" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" TextAlignment="Center"

@@ -10,8 +10,9 @@ public sealed class SchoolStore
 {
     private const string FileName = "schule.json";
 
+    /// <summary>Helle Blöcke mit dunkler Schrift, wie Stunden in einem Stundenplan.</summary>
     public static readonly Brush[] Palette =
-        [.. new[] { "#2F5FD0", "#B23A48", "#2B7A4B", "#8A4FBF", "#A85A0A", "#0F7285", "#A33A86", "#59616E" }.Select(Brush)];
+        [.. new[] { "#F9B26B", "#8FC5EE", "#A5D88C", "#F2A3A0", "#CFB2EC", "#F1DC6B", "#86D3C6", "#C6CBD2" }.Select(Brush)];
 
     public StudyStore Studies { get; } = new();
     public SchoolData Data { get; } = Storage.Load<SchoolData>(FileName);

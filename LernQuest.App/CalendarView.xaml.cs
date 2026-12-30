@@ -20,7 +20,11 @@ public partial class CalendarView : UserControl
         InitializeComponent();
         _store = store;
         foreach (var day in new[] { "Mo", "Di", "Mi", "Do", "Fr", "Sa", "So" })
-            WeekdayRow.Children.Add(new TextBlock { Text = day, FontSize = 12, Margin = new Thickness(8, 0, 0, 0) }.Paint(TextBlock.ForegroundProperty, "Muted"));
+            WeekdayRow.Children.Add(new Border
+            {
+                BorderThickness = new Thickness(0, 0, 1, 0), Padding = new Thickness(0, 4, 0, 4),
+                Child = new TextBlock { Text = day, FontSize = 12, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }
+            }.Paint(Border.BorderBrushProperty, "Line"));
         store.Changed += Refresh;
         // Die App läuft oft über Mitternacht, darum beim Öffnen neu zeichnen.
         IsVisibleChanged += (_, _) => { if (IsVisible) Refresh(); };
@@ -71,7 +75,7 @@ public partial class CalendarView : UserControl
             {
                 Background = _store.ColorOf(exam.SubjectId), BorderThickness = new Thickness(0), Padding = new Thickness(6, 2, 6, 2),
                 Margin = new Thickness(0, 0, 0, 2), HorizontalContentAlignment = HorizontalAlignment.Left, Tag = exam.Id,
-                Content = new TextBlock { Text = SubjectName(exam), FontSize = 12, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis },
+                Content = new TextBlock { Text = SubjectName(exam), FontSize = 12, Foreground = Brushes.Black, TextTrimming = TextTrimming.CharacterEllipsis },
                 ToolTip = $"{SubjectName(exam)}: {exam.Title}"
             };
             chip.Click += (_, _) => Open(date, exam);
@@ -92,7 +96,7 @@ public partial class CalendarView : UserControl
         }
 
         var cell = new Border { BorderThickness = new Thickness(0, 0, 1, 1), Child = new Grid { Children = { button, chips } } }.Paint(Border.BorderBrushProperty, "Line");
-        return inMonth ? cell.Paint(Border.BackgroundProperty, "Surface") : cell;
+        return date == Today ? cell.Paint(Border.BackgroundProperty, "Today") : inMonth ? cell.Paint(Border.BackgroundProperty, "Surface") : cell;
     }
 
     private Button UpcomingCard(Exam exam)
@@ -110,7 +114,7 @@ public partial class CalendarView : UserControl
                 : $"{done} von {exam.Topics.Count} Themen sitzen"
         }.Paint(TextBlock.ForegroundProperty, "Muted"));
         var row = new DockPanel();
-        var bar = new Border { Width = 4, CornerRadius = new CornerRadius(2), Background = _store.ColorOf(exam.SubjectId), Margin = new Thickness(0, 0, 10, 0) };
+        var bar = new Border { Width = 6, Background = _store.ColorOf(exam.SubjectId), Margin = new Thickness(0, 0, 10, 0) };
         row.Children.Add(bar);
         row.Children.Add(text);
         var card = new Button

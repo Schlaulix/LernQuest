@@ -241,10 +241,17 @@ public partial class PopupView : UserControl, IDisposable
 
     private void OnThemeChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_loading) return;
-        _settings.Theme = (Theme)ThemeBox.SelectedValue;
+        if (!_loading) SetTheme((Theme)ThemeBox.SelectedValue);
+    }
+
+    /// <summary>Für die Auswahl hier und den Schalter oben im Fenster.</summary>
+    public void SetTheme(Theme theme)
+    {
+        if (_settings.Theme == theme) return;
+        _settings.Theme = theme;
+        ThemeBox.SelectedValue = theme;
         SaveSettings();
-        Appearance.Apply(_settings.Theme);
+        Appearance.Apply(theme);
     }
 
     private void OnKeyChanged(object sender, SelectionChangedEventArgs e)

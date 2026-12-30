@@ -31,7 +31,7 @@
                 <Button x:Name="TeamsButton" Content="Aus Teams" Margin="8,0,0,0" Click="OnTeams"/>
                 <Button x:Name="OneNoteButton" Content="Aus OneNote" Margin="8,0,0,0" Click="OnOneNote"/>
             </StackPanel>
-            <Border BorderBrush="{DynamicResource Line}" BorderThickness="1" Background="{DynamicResource Surface}" CornerRadius="6">
+            <Border BorderBrush="{DynamicResource Line}" BorderThickness="1" Background="{DynamicResource Surface}">
                 <Grid>
                     <TextBlock x:Name="DropHint" Text="Oder PDF, Word, PowerPoint und Textdateien hierher ziehen" Foreground="{DynamicResource Muted}"
                                TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="16"/>

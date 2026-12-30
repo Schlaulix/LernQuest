@@ -127,7 +127,7 @@ public partial class PlanView : UserControl
                 }
             ResultPanel.Children.Add(new Border
             {
-                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
+                BorderThickness = new Thickness(1),
                 Padding = new Thickness(12, 8, 12, 10), Margin = new Thickness(0, 0, 0, 8), Child = box
             }.Paint(Border.BackgroundProperty, "Surface").Paint(Border.BorderBrushProperty, "Line"));
         }

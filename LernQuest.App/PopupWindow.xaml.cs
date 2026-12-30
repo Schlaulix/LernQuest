@@ -13,8 +13,8 @@ namespace LernQuest.App;
 public partial class PopupWindow : Window
 {
     private const int MarginPx = 24;
-    private static readonly Brush Green = Frozen("#5BD68A"), Red = Frozen("#FF7B7B"), Muted = Frozen("#7D8596"),
-        Row = Frozen("#262B36"), KeyBack = Frozen("#3A4256");
+    private static readonly Brush Green = Frozen("#5BD68A"), Red = Frozen("#FF7B7B"), Muted = Frozen("#8A8E94"),
+        Row = Frozen("#303337"), KeyBack = Frozen("#4A4E54");
 
     private readonly Card _card;
     private readonly Corner _corner;
@@ -101,7 +101,7 @@ public partial class PopupWindow : Window
     {
         var badge = new Border
         {
-            Background = KeyBack, CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 1, 6, 2),
+            Background = KeyBack, Padding = new Thickness(6, 1, 6, 2),
             Margin = new Thickness(0, 0, 10, 0), MinWidth = 32, VerticalAlignment = VerticalAlignment.Top,
             Child = new TextBlock { Text = key.ToString(), FontSize = 12, FontWeight = FontWeights.SemiBold, TextAlignment = TextAlignment.Center }
         };
@@ -110,7 +110,7 @@ public partial class PopupWindow : Window
         row.Children.Add(new TextBlock { Text = text, FontSize = 14, TextWrapping = TextWrapping.Wrap });
         return new Border
         {
-            Background = Row, CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 6, 8, 6),
+            Background = Row, Padding = new Thickness(8, 6, 8, 6),
             Margin = new Thickness(0, 0, 0, 4), Child = row
         };
     }
