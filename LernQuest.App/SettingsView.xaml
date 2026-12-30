@@ -1,0 +1,62 @@
+<UserControl x:Class="LernQuest.App.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Bar}" BorderBrush="{DynamicResource Outline}" BorderThickness="0,0,0,1" Padding="20,7,12,7">
+            <DockPanel>
+                <Button x:Name="CloseButton" Content="Fertig" DockPanel.Dock="Right" Click="OnClose"/>
+                <TextBlock Text="Einstellungen" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20,16,20,20">
+                <TextBlock Text="Aussehen" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Hell" VerticalAlignment="Center"/>
+                    <ToggleButton x:Name="DarkSwitch" Style="{StaticResource DarkSwitch}" Margin="10,0" Click="OnDarkSwitch" AutomationProperties.Name="Dunkles Aussehen"/>
+                    <TextBlock Text="Dunkel" VerticalAlignment="Center"/>
+                </StackPanel>
+                <CheckBox x:Name="SystemThemeBox" Content="Automatisch wie Windows" Margin="0,10,0,0" Click="OnSystemTheme" VerticalContentAlignment="Center"/>
+
+                <TextBlock Text="Pop-ups" FontWeight="SemiBold" Margin="0,22,0,4"/>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="38"/><RowDefinition Height="38"/><RowDefinition Height="38"/><RowDefinition Height="38"/></Grid.RowDefinitions>
+                    <TextBlock Text="Abstand (Minuten)" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBox x:Name="MinBox" Width="48" Padding="4" LostFocus="OnIntervalChanged"/>
+                        <TextBlock Text="bis" Margin="8,0" VerticalAlignment="Center"/>
+                        <TextBox x:Name="MaxBox" Width="48" Padding="4" LostFocus="OnIntervalChanged"/>
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" Text="Position" VerticalAlignment="Center"/>
+                    <ComboBox x:Name="CornerBox" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" SelectionChanged="OnCornerChanged"/>
+                    <TextBlock Grid.Row="2" Text="Antworttasten" VerticalAlignment="Center"/>
+                    <UniformGrid x:Name="KeyPanel" Grid.Row="2" Grid.Column="1" Rows="1" VerticalAlignment="Center" Margin="0,0,-4,0"/>
+                    <TextBlock Grid.Row="3" Text="Weiter / Weiß nicht" VerticalAlignment="Center"/>
+                    <ComboBox x:Name="ContinueBox" Grid.Row="3" Grid.Column="1" VerticalAlignment="Center" SelectionChanged="OnKeyChanged"/>
+                </Grid>
+                <TextBlock x:Name="KeyWarning" Foreground="{DynamicResource Warning}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"/>
+
+                <TextBlock Text="Erinnerungen" FontWeight="SemiBold" Margin="0,18,0,8"/>
+                <CheckBox x:Name="RemindersBox" Content="An Arbeiten erinnern" Click="OnOptionChanged" VerticalContentAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" Margin="23,6,0,0">
+                    <TextBlock Text="ab" VerticalAlignment="Center"/>
+                    <TextBox x:Name="LeadBox" Width="44" Margin="8,0" LostFocus="OnOptionChanged"/>
+                    <TextBlock Text="Tagen vorher" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <TextBlock Text="Start" FontWeight="SemiBold" Margin="0,22,0,8"/>
+                <CheckBox x:Name="AutostartBox" Content="Mit Windows starten" Click="OnAutostartChanged" VerticalContentAlignment="Center"/>
+                <CheckBox x:Name="StartPopupsBox" Content="Dann auch die Pop-ups starten" Margin="23,8,0,0" Click="OnOptionChanged" VerticalContentAlignment="Center"/>
+                <CheckBox x:Name="CloseToTrayBox" Content="Beim Schließen neben der Uhr weiterlaufen" Margin="0,8,0,0" Click="OnOptionChanged" VerticalContentAlignment="Center"/>
+                <TextBlock x:Name="AutostartWarning" Foreground="{DynamicResource Warning}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
+
+                <TextBlock Text="KI" FontWeight="SemiBold" Margin="0,22,0,6"/>
+                <DockPanel>
+                    <Button x:Name="AiButton" Content="KI ändern" DockPanel.Dock="Right" VerticalAlignment="Top" Margin="12,0,0,0" Click="OnAi"/>
+                    <TextBlock x:Name="AiText" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"/>
+                </DockPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

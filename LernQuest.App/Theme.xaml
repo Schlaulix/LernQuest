@@ -73,26 +73,69 @@
         </Setter>
     </Style>
 
-    <!-- Schalter in der Kopfleiste: links hell, rechts dunkel -->
-    <Style x:Key="ThemeSwitch" TargetType="ToggleButton">
+    <!-- Knöpfe in der Kopfleiste -->
+    <Style x:Key="CaptionButton" TargetType="Button">
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+        <Setter Property="Width" Value="46"/>
+        <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Background" Value="#33FFFFFF"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="B" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Opacity" Value="0.7"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Brand}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="CloseButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}"><Setter Property="Background" Value="#C42B1C"/></Style>
+
+    <!-- Schiebeschalter: links Sonne, rechts Mond -->
+    <Style x:Key="DarkSwitch" TargetType="ToggleButton">
+        <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="B" Background="#26282B" BorderBrush="#7B7F86" BorderThickness="1" Padding="1">
-                        <StackPanel Orientation="Horizontal">
-                            <Border x:Name="Light" Background="#F58220" Padding="9,3"><TextBlock x:Name="LightText" Text="☀ Hell" FontSize="12" Foreground="#1E1E1E"/></Border>
-                            <Border x:Name="Dark" Background="#26282B" Padding="9,3"><TextBlock x:Name="DarkText" Text="☾ Dunkel" FontSize="12" Foreground="#D0D3D7"/></Border>
-                        </StackPanel>
+                    <Border x:Name="Edge" CornerRadius="17" BorderThickness="2" BorderBrush="Transparent" Padding="1">
+                        <Grid Width="60" Height="28">
+                            <Border CornerRadius="14" Background="#F9B65F"/>
+                            <Border x:Name="Night" CornerRadius="14" Background="#3B4A6B" Opacity="0"/>
+                            <Border Width="22" Height="22" CornerRadius="11" Background="White" HorizontalAlignment="Left" Margin="3,0,0,0">
+                                <Border.RenderTransform><TranslateTransform x:Name="Slide"/></Border.RenderTransform>
+                                <Grid>
+                                    <TextBlock x:Name="Sun" Text="&#xE706;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#A84300" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="Moon" Text="&#xE708;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#3B4A6B" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Light" Property="Background" Value="#26282B"/>
-                            <Setter TargetName="LightText" Property="Foreground" Value="#D0D3D7"/>
-                            <Setter TargetName="Dark" Property="Background" Value="#F58220"/>
-                            <Setter TargetName="DarkText" Property="Foreground" Value="#1E1E1E"/>
+                            <Setter TargetName="Sun" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="Moon" Property="Visibility" Value="Visible"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="Slide" Storyboard.TargetProperty="X" To="32" Duration="0:0:0.16"/>
+                                    <DoubleAnimation Storyboard.TargetName="Night" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16"/>
+                                </Storyboard></BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="Slide" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.16"/>
+                                    <DoubleAnimation Storyboard.TargetName="Night" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16"/>
+                                </Storyboard></BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="White"/></Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="White"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource Outline}"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource AccentText}"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

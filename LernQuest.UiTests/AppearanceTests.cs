@@ -33,13 +33,11 @@ public class AppearanceTests
         Storage.Save("fortschritt.json", new ProgressState { Cards = { ["a"] = new() { Box = 1, Correct = 4, Wrong = 2 } }, Days = { [today] = new() { Correct = 4, Wrong = 2 } } });
 
         var main = new MainWindow();
-        var pop = main.Popups;
+        var options = main.Options;
         foreach (var (theme, dark) in new[] { (Theme.Hell, false), (Theme.Dunkel, true) })
         {
-            // Einmal über den Schalter oben, einmal über die Auswahl, beide zeigen danach dasselbe
-            if (dark) { main.ThemeSwitch.IsChecked = true; main.ThemeSwitch.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); }
-            else pop.ThemeBox.SelectedValue = theme;
-            Assert.Equal((theme, dark), ((Theme)pop.ThemeBox.SelectedValue, main.ThemeSwitch.IsChecked == true));
+            options.DarkSwitch.IsChecked = dark; Click(options.DarkSwitch);
+            Assert.False(options.SystemThemeBox.IsChecked);
             Assert.Equal((theme, dark), (Storage.Load<AppSettings>("einstellungen.json").Theme, Appearance.Dark));
             foreach (TabItem tab in main.Tabs.Items)
             {
@@ -49,6 +47,15 @@ public class AppearanceTests
                     foreach (var topic in plan.ResultPanel.Children.OfType<Expander>()) topic.IsExpanded = true;
                 Check((FrameworkElement)main.Content, 1024, 680, $"{theme}_{tab.Name}");
             }
+            main.Tabs.SelectedIndex = 0;
+            Assert.Equal(Visibility.Collapsed, main.SettingsLayer.Visibility);
+            Click(main.SettingsButton);
+            Assert.Equal(Visibility.Visible, main.SettingsLayer.Visibility);
+            for (var i = 0; i < 30; i++) { Thread.Sleep(10); main.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle); } // Schalter gleitet
+            Check((FrameworkElement)main.Content, 1024, 720, $"{theme}_Einstellungen");
+            Click(options.CloseButton);
+            Assert.Equal(Visibility.Collapsed, main.SettingsLayer.Visibility);
+
             foreach (var (dialog, height) in new (Window, int)[]
             {
                 (new AiDialog(), 330), (new ExamDialog(store, exam.Date, exam), 620), (new GradeDialog(store, subject.Id), 330),
@@ -69,8 +76,8 @@ public class AppearanceTests
         foreach (var dark in new[] { true, false })
         {
             Appearance.WindowsIsDark = () => dark;
-            Appearance.Apply(Theme.System);
-            Assert.Equal((dark, dark), (Appearance.Dark, main.ThemeSwitch.IsChecked == true));
+            options.SystemThemeBox.IsChecked = true; Click(options.SystemThemeBox);
+            Assert.Equal((dark, dark, Theme.System), (Appearance.Dark, options.DarkSwitch.IsChecked == true, Storage.Load<AppSettings>("einstellungen.json").Theme));
         }
 
         // Titelleiste: Das Fenster entsteht, bleibt aber unsichtbar
@@ -116,6 +123,17 @@ public class AppearanceTests
         finally { PopupWindow.Monitor = original; }
         Console.WriteLine($"Bildschirme: {monitors.Count}");
     });
+
+    [Fact]
+    public void MaximizedWindowFitsTheScreen()
+    {
+        // Zweiter Bildschirm links, 150 %, Fenster ragt 12 Pixel über, unten liegt die Taskleiste
+        var margin = MainWindow.Overhang(new() { Left = -1932, Top = -12, Right = 12, Bottom = 1044 }, new() { Left = -1920, Top = 0, Right = 0, Bottom = 1032 }, 1.5);
+        Assert.Equal(new Thickness(8), margin);
+        Assert.Equal(default, MainWindow.Overhang(new() { Right = 800, Bottom = 600 }, new() { Right = 1920, Bottom = 1080 }, 1));
+    }
+
+    private static void Click(System.Windows.Controls.Primitives.ButtonBase b) => b.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
 
     [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out int value, int size);
 

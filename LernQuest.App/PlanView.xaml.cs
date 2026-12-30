@@ -393,7 +393,9 @@ public partial class PlanView : UserControl
     private void OnCreate(object sender, RoutedEventArgs e) => Work = CreateAsync();
     private void OnCancel(object sender, RoutedEventArgs e) => Cancel();
     private void OnFocusLost(object sender, RoutedEventArgs e) => SaveFocus();
-    private void OnAiSettings(object sender, RoutedEventArgs e)
+    private void OnAiSettings(object sender, RoutedEventArgs e) => ChooseAi();
+
+    public void ChooseAi()
     {
         Ui.ShowDialog(new AiDialog(), this);
         AiText.Text = AiSettings.Load().Description;

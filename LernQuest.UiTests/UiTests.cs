@@ -152,21 +152,21 @@ public class UiTests
         // Pop-up-Einstellungen über die Auswahlfelder
         main.Tabs.SelectedItem = main.PopupTab; Idle();
         var pop = (PopupView)main.PopupTab.Content;
-        pop.MinBox.Text = "20"; pop.MaxBox.Text = "5";
-        pop.MaxBox.RaiseEvent(new RoutedEventArgs(UIElement.LostFocusEvent));
-        pop.CornerBox.SelectedValue = Corner.UntenLinks;
-        pop.ContinueBox.SelectedItem = Key.Enter;
+        main.Options.MinBox.Text = "20"; main.Options.MaxBox.Text = "5";
+        main.Options.MaxBox.RaiseEvent(new RoutedEventArgs(UIElement.LostFocusEvent));
+        main.Options.CornerBox.SelectedValue = Corner.UntenLinks;
+        main.Options.ContinueBox.SelectedItem = Key.Enter;
         var s = Storage.Load<AppSettings>("einstellungen.json");
         Assert.Equal((5, 20, Corner.UntenLinks, Key.Enter), (s.MinMinutes, s.MaxMinutes, s.Corner, s.ContinueKey));
-        pop.ContinueBox.SelectedItem = Key.F6; // schon als Antworttaste vergeben
-        Assert.Contains("nur einmal", pop.WarningText.Text);
+        main.Options.ContinueBox.SelectedItem = Key.F6; // schon als Antworttaste vergeben
+        Assert.Contains("nur einmal", main.Options.KeyWarning.Text);
         Assert.Equal(Key.Enter, Storage.Load<AppSettings>("einstellungen.json").ContinueKey);
         Shot(main, "lernen");
 
         // Autostart und Tray
-        pop.AutostartBox.IsChecked = true; Click(pop.AutostartBox);
+        main.Options.AutostartBox.IsChecked = true; Click(main.Options.AutostartBox);
         Assert.True(Autostart.Enabled);
-        Assert.True(pop.StartPopupsBox.IsEnabled);
+        Assert.True(main.Options.StartPopupsBox.IsEnabled);
         using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(TestKey, writable: true)!)
         {
             Assert.EndsWith("\" --autostart", (string)key.GetValue("LernQuest")!);
@@ -174,7 +174,7 @@ public class UiTests
             Autostart.RepairPath();
             Assert.Contains(Environment.ProcessPath!, (string)key.GetValue("LernQuest")!);
         }
-        pop.AutostartBox.IsChecked = false; Click(pop.AutostartBox);
+        main.Options.AutostartBox.IsChecked = false; Click(main.Options.AutostartBox);
         Assert.False(Autostart.Enabled);
 
         var hints = 0;
