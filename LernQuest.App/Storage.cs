@@ -19,6 +19,8 @@ public sealed class AppSettings
     public Key ContinueKey { get; set; } = Key.F10;
     /// <summary>Arbeit, deren Karten als Pop-up kommen. Leer = Testfragen.</summary>
     public Guid? StudyExamId { get; set; }
+    /// <summary>Alle Karten der Arbeit statt nur der Themen, die laut Lernplan bis heute dran sind.</summary>
+    public bool WholeMaterial { get; set; }
     public bool Reminders { get; set; } = true;
     /// <summary>So viele Tage vor einer Arbeit beginnen die Erinnerungen.</summary>
     public int LeadDays { get; set; } = 10;

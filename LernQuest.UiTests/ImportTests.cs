@@ -202,7 +202,7 @@ public class ImportTests
     {
         var set = store.Studies.Load(exam.Id)!;
         set.Materials.Add(new Material { Name = "Zelle.pdf", Sections = [new("Seite 1", "Die Zelle ist die kleinste Einheit des Lebens."),
-            new("Seite 2", "Mitochondrien liefern\ndie Energie der Zelle.\nRibosomen bauen Eiweiße. Die Zellmembran umschließt die Zelle. Der Zellkern steuert sie. " + new string('x', 90))] });
+            new("Seite 2", "Mitochondrien liefern\ndie Energie der Zelle.\nRibosomen bauen Eiweiße. Die Zellmembran umschließt die Zelle. Der Zellkern steuert sie. " + new string('x', 130))] });
         store.Studies.Save(set);
         Ui.ShowDialog = (w, _) =>
         {
@@ -217,8 +217,8 @@ public class ImportTests
 
             Click(d.TakeTextButton);
             Assert.Contains("Markiere zuerst", d.ErrorText.Text);
-            Mark("xxx", new string('x', 90)); Click(d.TakeCorrectButton);
-            Assert.Contains("90 Zeichen, hier passen 80", d.ErrorText.Text);
+            Mark("xxx", new string('x', 130)); Click(d.TakeCorrectButton);
+            Assert.Contains("130 Zeichen, hier passen 120", d.ErrorText.Text);
             Assert.Equal("", d.CorrectBox.Text);
 
             d.TopicBox.Text = "Zelle";

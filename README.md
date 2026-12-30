@@ -7,6 +7,7 @@ Windows-App für Schülerinnen und Schüler, die gern Videospiele spielen. Währ
 - **Pop-ups im Spiel:** in zufälligen Abständen (Standard: 3 bis 15 Minuten), Antwort mit F6 bis F9, weiter mit F10. Tasten und Abstände sind einstellbar.
 - **Unterlagen einlesen:** PDF, Word, PowerPoint und Textdateien vom PC, aus synchronisierten Teams-Ordnern oder aus OneNote (Desktop-App).
 - **Lernplan mit KI:** findet Themen, plant die Lerntage und schreibt Karten. Jede Frage wird gegen deine Unterlagen geprüft.
+- **Heute oder alles:** nur die Themen, die laut Lernplan dran sind, oder den ganzen Stoff gemischt.
 - **Eigene Karten:** auch ohne KI, mit Text oder Bildausschnitt aus den Unterlagen.
 - **Schule:** Fächer, Prüfungskalender und Noten für Österreich und Deutschland.
 - **Stundenplan aus WebUntis:** über deinen Kalender-Link (iCal), nur lesend und ohne Passwort.

@@ -52,11 +52,11 @@
         </DockPanel>
         <StackPanel x:Name="AnswerPanel">
             <TextBlock Text="Richtige Antwort"/>
-            <TextBox x:Name="CorrectBox" MaxLength="80" Margin="0,4,0,10"/>
+            <TextBox x:Name="CorrectBox" MaxLength="120" Margin="0,4,0,10"/>
             <TextBlock Text="Falsche Antworten (mindestens eine)"/>
-            <TextBox x:Name="Wrong1Box" MaxLength="80" Margin="0,4,0,4"/>
-            <TextBox x:Name="Wrong2Box" MaxLength="80" Margin="0,0,0,4"/>
-            <TextBox x:Name="Wrong3Box" MaxLength="80" Margin="0,0,0,10"/>
+            <TextBox x:Name="Wrong1Box" MaxLength="120" Margin="0,4,0,4"/>
+            <TextBox x:Name="Wrong2Box" MaxLength="120" Margin="0,0,0,4"/>
+            <TextBox x:Name="Wrong3Box" MaxLength="120" Margin="0,0,0,10"/>
             <TextBlock Text="Erklärung (freiwillig, erscheint nach der Antwort)"/>
             <TextBox x:Name="ExplanationBox" MaxLength="260" Margin="0,4,0,0"/>
         </StackPanel>

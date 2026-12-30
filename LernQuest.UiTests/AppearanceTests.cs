@@ -36,6 +36,7 @@ public class AppearanceTests
         var main = new MainWindow();
         var options = main.Options;
         ConnectUntis(main, store: main.Store);
+        main.Popups.ChooseExam(exam.Id);
         foreach (var (theme, dark) in new[] { (Theme.Hell, false), (Theme.Dunkel, true) })
         {
             options.DarkSwitch.IsChecked = dark; Click(options.DarkSwitch);
@@ -99,6 +100,38 @@ public class AppearanceTests
         }
         Assert.False(main.IsVisible);
         main.Close();
+    });
+
+    [Fact]
+    public void WholeMaterialOrOnlyToday() => Host.Run(() =>
+    {
+        var store = new SchoolStore();
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var exam = new Exam { SubjectId = store.Data.AddSubject("Chemie " + Guid.NewGuid().ToString("N")[..6], 8).Id, Title = "Test", Date = today.AddDays(9) };
+        store.Update(d => d.SaveExam(exam));
+        string[] topics = ["Ethen", "PVC", "Licht"];
+        store.Studies.Save(new StudySet
+        {
+            ExamId = exam.Id, Topics = [.. topics.Select(t => new StudyTopic { Name = t })], PlannedFor = exam.Date,
+            Days = [.. topics.Select((t, i) => new StudyDay(today.AddDays(i * 3), [t]))],
+            Cards = [.. topics.SelectMany(t => Enumerable.Range(0, 10).Select(i => new StudyCard(new Card(t + i, t, "?", ["a", "b"]), t, "")))]
+        });
+        using var view = new PopupView(store);
+        Assert.Equal(Visibility.Collapsed, view.ScopePanel.Visibility); // Testfragen haben keinen Lernplan
+        view.ChooseExam(exam.Id);
+        Assert.Equal((Visibility.Visible, true, "Nur was heute dran ist (10 Karten)", "Den ganzen Stoff (30 Karten)"),
+            (view.ScopePanel.Visibility, view.TodayButton.IsChecked, view.TodayButton.Content, view.WholeButton.Content));
+        Assert.Equal(["Ethen"], view.CurrentCards().Select(c => c.Subject).Distinct());
+
+        view.WholeButton.IsChecked = true; Click(view.WholeButton);
+        Assert.Equal(30, view.CurrentCards().Count);
+        using (var again = new PopupView(store)) Assert.Equal((30, true), (again.CurrentCards().Count, again.WholeButton.IsChecked)); // nach einem Neustart
+
+        view.TodayButton.IsChecked = true; Click(view.TodayButton);
+        Assert.Equal(10, view.CurrentCards().Count);
+        view.Settings.StudyExamId = null;
+        view.SaveSettings();
+        store.Update(d => d.RemoveSubject(exam.SubjectId));
     });
 
     [Fact]

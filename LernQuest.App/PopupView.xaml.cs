@@ -97,10 +97,13 @@ public partial class PopupView : UserControl, IDisposable
         RefreshDecks();
     }
 
-    private List<Card> CurrentCards() =>
-        _settings.StudyExamId is { } id && _store.Studies.Load(id) is { Cards.Count: > 0 } set
-            ? set.CardsFor(Today)
-            : Storage.LoadCards();
+    private StudySet? CurrentSet() =>
+        _settings.StudyExamId is { } id && _store.Studies.Load(id) is { Cards.Count: > 0 } set ? set : null;
+
+    internal List<Card> CurrentCards() =>
+        CurrentSet() is not { } set ? Storage.LoadCards()
+            : _settings.WholeMaterial ? [.. set.Cards.Select(c => c.Card)]
+            : set.CardsFor(Today);
 
     private CardScheduler Scheduler() => new(CurrentCards(), _progress, Random.Shared);
 
@@ -115,10 +118,28 @@ public partial class PopupView : UserControl, IDisposable
         DeckBox.SelectedItem = decks.FirstOrDefault(d => d.ExamId == _settings.StudyExamId) ?? decks[^1];
         DeckText.Text = decks.Count == 1 ? "Eigene Karten legst du unter „Lernplan“ an."
             : ((Deck)DeckBox.SelectedItem).ExamId is null ? "Das sind nur Beispiele zum Ausprobieren."
-            : $"Heute sind {CurrentCards().Count} Karten dran, passend zu deinem Lernplan.";
+            : _settings.WholeMaterial ? "Alle Themen kommen gemischt dran, egal was heute im Lernplan steht."
+            : "Das sind die Themen, die laut Lernplan bis heute dran sind.";
+        var set = CurrentSet();
+        ScopePanel.Visibility = set is null ? Visibility.Collapsed : Visibility.Visible;
+        if (set is not null)
+        {
+            TodayButton.Content = $"Nur was heute dran ist ({Count(set.CardsFor(Today).Count)})";
+            WholeButton.Content = $"Den ganzen Stoff ({Count(set.Cards.Count)})";
+            (TodayButton.IsChecked, WholeButton.IsChecked) = (!_settings.WholeMaterial, _settings.WholeMaterial);
+        }
         _controller.UseCards(Scheduler());
         ShowSuggestion();
         _loading = false;
+    }
+
+    private static string Count(int cards) => cards == 1 ? "1 Karte" : $"{cards} Karten";
+
+    private void OnScope(object sender, RoutedEventArgs e)
+    {
+        _settings.WholeMaterial = WholeButton.IsChecked == true;
+        SaveSettings();
+        RefreshDecks();
     }
 
     private void OnDeckChanged(object sender, SelectionChangedEventArgs e)

@@ -26,6 +26,10 @@
 
         <TextBlock Text="Womit willst du lernen?" FontWeight="SemiBold" Margin="0,0,0,6"/>
         <ComboBox x:Name="DeckBox" DisplayMemberPath="Text" SelectionChanged="OnDeckChanged"/>
+        <StackPanel x:Name="ScopePanel" Margin="0,10,0,0">
+            <RadioButton x:Name="TodayButton" GroupName="Scope" Click="OnScope" VerticalContentAlignment="Center"/>
+            <RadioButton x:Name="WholeButton" GroupName="Scope" Click="OnScope" VerticalContentAlignment="Center" Margin="0,6,0,0"/>
+        </StackPanel>
         <TextBlock x:Name="DeckText" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,20"/>
 
         <TextBlock x:Name="KeysText" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12"/>

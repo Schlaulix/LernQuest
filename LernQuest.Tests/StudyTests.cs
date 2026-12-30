@@ -14,13 +14,13 @@ public class StudyTests
         public string Name => "Test";
         public int ChunkCharacters { get; init; } = 6000;
         public List<string> Prompts { get; } = [];
-        public Func<string, string>? Topics, Plan, Cards, Check;
+        public Func<string, string>? Topics, Plan, Cards, Check, Rewrite;
 
         public Task<string> CompleteAsync(string system, string user, object schema, CancellationToken ct)
         {
             Prompts.Add(user);
             var s = JsonSerializer.Serialize(schema);
-            var f = s.Contains("\"facts\"") ? Topics : s.Contains("\"priority\"") ? Plan : s.Contains("\"questions\"") ? Cards : Check;
+            var f = s.Contains("\"facts\"") ? Topics : s.Contains("\"priority\"") ? Plan : s.Contains("\"questions\"") ? Cards : s.Contains("\"cards\"") ? Rewrite : Check;
             return Task.FromResult(f!(user));
         }
     }
@@ -83,6 +83,68 @@ public class StudyTests
             Question(new string('x', 400))));
         Assert.Equal("Gut?", Assert.Single(set.Cards, c => c.Card.IsQuestion).Card.Text);
         Assert.Equal(6, report.Rejected);
+    }
+
+    [Theory]
+    [InlineData("Aus Ethen können laut Schulbuch viele Produkte entstehen.", true)]
+    [InlineData("Wie heißt das Abkommen, das im Text genannt wird?", true)]
+    [InlineData("Der Text nennt Benzen als giftig.", true)]
+    [InlineData("Welcher Stoff aus dem Text ist ein FCKW?", true)]
+    [InlineData("Das steht so in den Unterlagen.", true)]
+    [InlineData("Laut Abbildung ist der Kern rund.", true)]
+    [InlineData("Aus Ethen kann man viele Produkte herstellen, z. B. Polyethen.", false)]
+    [InlineData("Welches Material leitet Strom?", false)]
+    [InlineData("Wer schrieb das Buch „Die Verwandlung“?", false)]
+    [InlineData("Wo liegt die Quelle der Donau?", false)]
+    [InlineData("Was ist ein argumentativer Text?", false)]
+    [InlineData("Ein lauter Ton hat eine große Amplitude.", false)]
+    public void SpotsSourceTalk(string text, bool expected) => Assert.Equal(expected, StudyGenerator.TalksAboutSource(text));
+
+    [Theory]
+    [InlineData("Was ist Fluoreszenz?", "Eine Art der Lumineszenz", true)]
+    [InlineData("Was versteht man unter Fluoreszenz?", "eine besondere Form von Lumineszenz.", true)]
+    [InlineData("Was ist Fluoreszenz?", "Leuchten ohne Hitze, solange Licht darauf fällt (eine Art der Lumineszenz)", false)]
+    [InlineData("Was ist Ethen?", "Ein brennbares Gas", false)]
+    [InlineData("Zu welcher Gruppe gehört Fluoreszenz?", "Eine Art der Lumineszenz", false)]
+    public async Task AnswersMustExplain(string question, string answer, bool empty)
+    {
+        Assert.Equal(empty, StudyGenerator.ExplainsNothing(question, answer));
+        var ai = Ai(Question("Gut?"), Question(question, correct: answer));
+        ai.Check = p => Solve(p.Replace(answer, "Zellkern"));
+        Assert.Equal(empty ? 1 : 2, (await Run(ai)).Set.Cards.Count(c => c.Card.IsQuestion));
+    }
+
+    [Fact]
+    public async Task SourceTalkIsRewrittenOrRemoved()
+    {
+        object Explained(string q, string explanation) => new { topic = "Zelle", quote = "Der Zellkern enthält die Erbinformation", question = q, correct = "Zellkern", wrong = new[] { "Ribosom", "Vakuole", "Zellwand" }, explanation };
+        var ai = Ai(Question("Gut?"), Explained("Wo liegt laut Text die DNA?", "Der Text nennt den Zellkern."),
+            Explained("Was steuert die Zelle?", "Laut Schulbuch ist das so."), Explained("Was nennt der Text zuerst?", "Grund."));
+        var cards = ai.Cards!;
+        ai.Cards = p => cards(p).Replace("Membran = H", "Laut Schulbuch H");
+        ai.Rewrite = _ => J(new { cards = new[]
+        {
+            new { number = 1, text = "Wo liegt die DNA?", explanation = "Dort ist sie geschützt." },
+            new { number = 2, text = "Was steuert die Zelle?", explanation = "Der Text sagt es." }, // immer noch schlecht
+            new { number = 3, text = "", explanation = "" }, // ohne Text sinnlos
+            new { number = 4, text = "Die Zellmembran umgibt jede Zelle.", explanation = "" }
+        } });
+        var (set, report) = await Run(ai);
+        Assert.Equal([("Gut?", "Weil dort die DNA liegt."), ("Wo liegt die DNA?", "Dort ist sie geschützt."), ("Was steuert die Zelle?", ""), ("Die Zellmembran umgibt jede Zelle.", null)],
+            set.Cards.Select(c => (c.Card.Text, c.Card.Explanation)));
+        Assert.Equal(1, report.Rejected);
+
+        // Klappt das Umschreiben nicht, bleiben nur die guten Karten
+        ai.Rewrite = _ => "kaputt";
+        Assert.Equal(["Gut?", "Was steuert die Zelle?"], (await Run(ai)).Set.Cards.Select(c => c.Card.Text));
+    }
+
+    [Fact]
+    public async Task GoodCardsCostNoExtraRequest()
+    {
+        var ai = Ai(Question("Gut?"));
+        await Run(ai);
+        Assert.Equal(4, ai.Prompts.Count);
     }
 
     [Fact]
