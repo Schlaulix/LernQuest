@@ -43,7 +43,16 @@
             <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,8">
                 <TextBlock Text="Dein Lernplan" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <Button x:Name="AddCardButton" Content="Karte anlegen" Style="{StaticResource Primary}" DockPanel.Dock="Right" Click="OnAddCard"/>
+                <Button x:Name="SelectButton" Content="Auswählen" DockPanel.Dock="Right" Margin="0,0,8,0" Click="OnSelect"/>
             </DockPanel>
+            <Border x:Name="SelectPanel" DockPanel.Dock="Top" Background="{DynamicResource Bar}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="10,6" Margin="0,0,0,8" Visibility="Collapsed">
+                <DockPanel LastChildFill="False">
+                    <TextBlock x:Name="SelectText" VerticalAlignment="Center"/>
+                    <Button x:Name="DeleteButton" Content="Löschen" Foreground="{DynamicResource Danger}" DockPanel.Dock="Right" Click="OnDeleteSelected"/>
+                    <Button x:Name="MoveButton" Content="Verschieben" DockPanel.Dock="Right" Margin="0,0,8,0" Click="OnMoveSelected"/>
+                    <Button x:Name="AllButton" Content="Alle" DockPanel.Dock="Right" Margin="0,0,8,0" Click="OnSelectAll"/>
+                </DockPanel>
+            </Border>
             <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ResultPanel"/></ScrollViewer>
         </DockPanel>
         <TextBlock x:Name="EmptyText" Grid.Column="1" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" MaxWidth="340"

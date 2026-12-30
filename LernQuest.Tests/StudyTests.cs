@@ -204,6 +204,33 @@ public class StudyTests
     }
 
     [Fact]
+    public void TopicsCanBeEditedAndRemoved()
+    {
+        StudyCard C(string topic, int i) => new(new Card($"{topic}{i}", topic, "?", ["a", "b"]), topic, "");
+        var exam = Today.AddDays(6);
+        var set = new StudySet { Topics = [.. new[] { "A", "B", "C" }.Select(n => new StudyTopic { Name = n })], Cards = [C("A", 1), C("A", 2), C("B", 1), C("C", 1)], PlannedFor = exam };
+        set.Days = StudySet.Schedule(set.Topics, Today, exam);
+        string[] Planned() => [.. set.Days.Where(d => !d.Review).SelectMany(d => d.Topics)];
+
+        Assert.False(set.EditTopic(set.Topics[0], "b", "", 2, Today, exam)); // Name schon vergeben
+        Assert.True(set.EditTopic(set.Topics[0], "Ethen", "Ziel", 2, Today, exam));
+        Assert.Equal(["Ethen", "B", "C"], Planned());
+        Assert.Contains("Ethen", set.Days.Single(d => d.Review).Topics);
+        Assert.Equal(2, set.Cards.Count(c => c is { Topic: "Ethen", Card.Subject: "Ethen" }));
+
+        Assert.True(set.EditTopic(set.Topics[2], "C", "", 3, Today, exam)); // wichtiger heißt früher
+        Assert.Equal(["C", "Ethen", "B"], Planned());
+
+        set.MoveCards(new HashSet<string> { "B1" }, "Ethen", Today, exam);
+        Assert.Equal(["C", "Ethen"], Planned());
+        Assert.Empty(set.RemoveCards(new HashSet<string> { "A1" }, Today, exam));
+        Assert.Equal(["C"], set.RemoveCards(new HashSet<string> { "C1" }, Today, exam));
+        Assert.Equal(["A2", "B1"], set.Cards.Select(c => c.Card.Id));
+        Assert.Equal(["Ethen"], set.RemoveCards(new HashSet<string> { "A2", "B1" }, Today, exam));
+        Assert.Empty(set.Days);
+    }
+
+    [Fact]
     public void PopupsFollowThePlan()
     {
         StudyCard C(string topic, int i) => new(new Card($"{topic}{i}", topic, "?", ["a", "b"]), topic, "");

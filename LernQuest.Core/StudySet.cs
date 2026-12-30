@@ -40,10 +40,37 @@ public sealed class StudySet
         Replan(today, exam);
     }
 
-    public void RemoveCard(string id, DateOnly today, DateOnly exam)
+    public void RemoveCard(string id, DateOnly today, DateOnly exam) => RemoveCards(new HashSet<string> { id }, today, exam);
+
+    /// <summary>Löscht mehrere Karten auf einmal und gibt die Themen zurück, die dadurch ganz wegfallen.</summary>
+    public List<string> RemoveCards(IReadOnlySet<string> ids, DateOnly today, DateOnly exam)
     {
-        Cards.RemoveAll(c => c.Card.Id == id);
+        var before = Topics.Select(t => t.Name).ToList();
+        Cards.RemoveAll(c => ids.Contains(c.Card.Id));
         Replan(today, exam);
+        return [.. before.Where(n => Topics.All(t => t.Name != n))];
+    }
+
+    public void MoveCards(IReadOnlySet<string> ids, string topic, DateOnly today, DateOnly exam)
+    {
+        foreach (var c in Cards.Where(c => ids.Contains(c.Card.Id)).ToList()) SaveCard(c with { Topic = topic }, today, exam);
+    }
+
+    /// <summary>Ändert ein Thema samt seinen Karten und Lerntagen. False, wenn es den neuen Namen schon gibt.</summary>
+    public bool EditTopic(StudyTopic topic, string name, string goal, int priority, DateOnly today, DateOnly exam)
+    {
+        if (Topics.Any(t => t != topic && string.Equals(t.Name, name, StringComparison.CurrentCultureIgnoreCase))) return false;
+        var old = topic.Name;
+        Cards = [.. Cards.Select(c => c.Topic == old ? c with { Topic = name, Card = c.Card with { Subject = name } } : c)];
+        Days = [.. Days.Select(d => d with { Topics = [.. d.Topics.Select(t => t == old ? name : t)] })];
+        var moved = topic.Priority != priority;
+        (topic.Name, topic.Goal, topic.Priority) = (name, goal, priority);
+        if (moved)
+        {
+            Topics = [.. Topics.OrderByDescending(t => t.Priority)];
+            (Days, PlannedFor) = (Schedule(Topics, today, exam), exam);
+        }
+        return true;
     }
 
     /// <summary>Übernimmt selbst angelegte Karten in einen neuen Lernplan.</summary>

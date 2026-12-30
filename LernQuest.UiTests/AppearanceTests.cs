@@ -49,6 +49,13 @@ public class AppearanceTests
                 if (tab.Content is PlanView plan)
                     foreach (var topic in plan.ResultPanel.Children.OfType<Expander>()) topic.IsExpanded = true;
                 Check((FrameworkElement)main.Content, 1024, 680, $"{theme}_{tab.Name}");
+                if (tab.Content is PlanView select)
+                {
+                    Click(select.SelectButton);
+                    Click(select.AllButton);
+                    Check((FrameworkElement)main.Content, 1024, 680, $"{theme}_Auswahl");
+                    Click(select.SelectButton);
+                }
             }
             main.Tabs.SelectedIndex = 0;
             Assert.Equal(Visibility.Collapsed, main.SettingsLayer.Visibility);
@@ -61,7 +68,7 @@ public class AppearanceTests
 
             foreach (var (dialog, height) in new (Window, int)[]
             {
-                (new AiDialog(), 330), (new ExamDialog(store, exam.Date, exam), 620), (new GradeDialog(store, subject.Id), 330),
+                (new AiDialog(), 330), (new ExamDialog(store, exam.Date, exam), 620), (new GradeDialog(store, subject.Id), 330), (new TopicDialog(new StudyTopic { Name = "Zelle", Goal = "Du kennst die Zelle." }, (_, _, _) => true, () => true), 370),
                 (new CardDialog(["Zelle"], store.Studies.Load(exam.Id)!.Materials, _ => "", _ => { }), 640)
             })
                 Check((FrameworkElement)dialog.Content, double.IsNaN(dialog.Width) ? 984 : (int)dialog.Width, height, $"{theme}_{dialog.GetType().Name}");
@@ -101,6 +108,89 @@ public class AppearanceTests
         Assert.False(main.IsVisible);
         main.Close();
     });
+
+    [Fact]
+    public void PlanCanBeEdited() => Host.Run(() =>
+    {
+        var store = new SchoolStore();
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var exam = new Exam { SubjectId = store.Data.AddSubject("Physik " + Guid.NewGuid().ToString("N")[..6], 8).Id, Title = "Test", Date = today.AddDays(9),
+            Topics = [new() { Name = "Licht", Done = true }, new() { Name = "Schall" }] };
+        store.Update(d => d.SaveExam(exam));
+        string[] topics = ["Licht", "Schall", "Kraft"];
+        store.Studies.Save(new StudySet
+        {
+            ExamId = exam.Id, PlannedFor = exam.Date, Topics = [.. topics.Select(t => new StudyTopic { Name = t })],
+            Days = StudySet.Schedule(topics.Select(t => new StudyTopic { Name = t }), today, exam.Date),
+            Cards = [.. topics.SelectMany(t => Enumerable.Range(0, 3).Select(i => new StudyCard(new Card(t + i, t, $"{t} {i}?", ["a", "b"]), t, "", Own: i == 0)))]
+        });
+        using var popups = new PopupView(store);
+        var view = new PlanView(store, popups);
+        view.Select(exam.Id);
+        StudySet Set() => store.Studies.Load(exam.Id)!;
+        List<CheckBox> Boxes(DependencyObject o) => [.. LogicalTreeHelper.GetChildren(o).OfType<DependencyObject>().SelectMany(c => c is CheckBox b ? [b] : Boxes(c))];
+        void Tick(CheckBox b, bool on) { b.IsChecked = on; Click(b); }
+        var show = Ui.ShowDialog;
+        var confirm = Ui.Confirm;
+        try
+        {
+            Assert.Empty(Boxes(view.ResultPanel));
+            Click(view.SelectButton);
+            Assert.False(view.DeleteButton.IsEnabled);
+            var boxes = Boxes(view.ResultPanel); // je Thema: Thema, dann drei Karten
+            Assert.Equal(12, boxes.Count);
+            Tick(boxes[0], true);
+            Assert.All(boxes[1..4], b => Assert.True(b.IsChecked));
+            Tick(boxes[1], false);
+            Assert.Null(boxes[0].IsChecked);
+            Assert.Equal("2 Karten ausgewählt", view.SelectText.Text);
+
+            // Abbrechen löscht nichts und behält die Auswahl
+            string? question = null;
+            Ui.Confirm = q => { question = q; return false; };
+            Click(view.DeleteButton);
+            Assert.Equal((9, "2 Karten ausgewählt"), (Set().Cards.Count, view.SelectText.Text));
+            Assert.DoesNotContain("selbst angelegt", question);
+            Tick(Boxes(view.ResultPanel)[1], true);
+            Ui.Confirm = q => { question = q; return true; };
+            Click(view.DeleteButton);
+            Assert.Contains("ist 1 Karte, die du selbst", question);
+            Assert.Contains("fällt: Licht", question);
+            Assert.Equal(["Schall", "Kraft"], Set().Topics.Select(t => t.Name));
+            Assert.Equal(["Schall"], exam.Topics.Select(t => t.Name));
+
+            // Verschieben
+            boxes = Boxes(view.ResultPanel);
+            Tick(boxes[1], true);
+            Click(view.MoveButton);
+            view.MoveButton.ContextMenu.Items.Cast<MenuItem>().Last().RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Assert.Equal((2, 4), (Set().Cards.Count(c => c.Topic == "Schall"), Set().Cards.Count(c => c.Topic == "Kraft")));
+            Click(view.SelectButton);
+            Assert.Equal(Visibility.Collapsed, view.SelectPanel.Visibility);
+
+            // Thema umbenennen, dann löschen
+            List<Button> Edits() => [.. Buttons(view.ResultPanel).Where(b => System.Windows.Automation.AutomationProperties.GetName(b).StartsWith("Thema "))];
+            Ui.ShowDialog = (w, _) =>
+            {
+                var d = (TopicDialog)w;
+                d.NameBox.Text = "kraft"; Click(d.SaveButton);
+                Assert.Contains("gibt es schon", d.ErrorText.Text);
+                d.NameBox.Text = "Akustik"; Click(d.SaveButton);
+            };
+            Click(Edits()[0]);
+            Assert.Equal(("Akustik", "Akustik"), (Set().Topics[0].Name, exam.Topics.Single().Name));
+            Ui.ShowDialog = (w, _) => Click(((TopicDialog)w).DeleteButton);
+            Click(Edits()[0]);
+            Assert.Equal(["Kraft"], Set().Topics.Select(t => t.Name));
+            Assert.Empty(exam.Topics);
+            Assert.Equal(["Kraft"], new StudyStore().Load(exam.Id)!.Topics.Select(t => t.Name)); // gespeichert
+        }
+        finally { (Ui.ShowDialog, Ui.Confirm) = (show, confirm); }
+        store.Update(d => d.RemoveSubject(exam.SubjectId));
+    });
+
+    private static IEnumerable<Button> Buttons(DependencyObject o) =>
+        LogicalTreeHelper.GetChildren(o).OfType<DependencyObject>().SelectMany(c => c is Button b ? [b] : Buttons(c));
 
     [Fact]
     public void WholeMaterialOrOnlyToday() => Host.Run(() =>
