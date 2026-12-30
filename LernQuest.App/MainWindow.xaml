@@ -1,0 +1,13 @@
+<Window x:Class="LernQuest.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LernQuest" Width="1040" Height="720" MinWidth="860" MinHeight="600"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14" Background="#F6F7FA">
+    <TabControl x:Name="Tabs" BorderThickness="0" Background="Transparent" Padding="0">
+        <TabItem x:Name="PopupTab" Header="Lernen"/>
+        <TabItem x:Name="PlanTab" Header="Lernplan"/>
+        <TabItem x:Name="CalendarTab" Header="Kalender"/>
+        <TabItem x:Name="SubjectsTab" Header="Fächer und Noten"/>
+        <TabItem x:Name="StatsTab" Header="Statistik"/>
+    </TabControl>
+</Window>

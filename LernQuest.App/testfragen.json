@@ -1,0 +1,17 @@
+[
+  {"id":"m1","subject":"Mathe","text":"Was ergibt 3/4 + 1/8?","options":["7/8","4/12","1/2","4/8"],"correctIndex":0,"explanation":"3/4 = 6/8, und 6/8 + 1/8 = 7/8."},
+  {"id":"m2","subject":"Mathe","text":"Wie viel sind 15 % von 200?","options":["30","15","35","20"],"correctIndex":0,"explanation":"10 % sind 20, 5 % sind 10, zusammen 30."},
+  {"id":"m3","subject":"Mathe","text":"Löse: 2x + 6 = 14","options":["x = 4","x = 10","x = 7","x = 8"],"correctIndex":0,"explanation":"Erst 6 abziehen: 2x = 8. Dann durch 2 teilen."},
+  {"id":"m4","subject":"Mathe","text":"Wie groß ist die Winkelsumme im Dreieck?","options":["180°","360°","90°","270°"],"correctIndex":0,"explanation":"Im Viereck sind es 360°, weil es aus zwei Dreiecken besteht."},
+  {"id":"m5","subject":"Mathe","text":"Durch einen Bruch teilt man, indem man mit dem Kehrwert multipliziert: 2 : 1/3 = 2 · 3 = 6."},
+  {"id":"e1","subject":"Englisch","text":"Welche Form ist richtig? „She ___ to school every day.“","options":["goes","go","going","gone"],"correctIndex":0,"explanation":"He, she, it: das „s“ muss mit."},
+  {"id":"e2","subject":"Englisch","text":"Wie lautet das Simple Past von „buy“?","options":["bought","buyed","brought","buys"],"correctIndex":0,"explanation":"„brought“ gehört zu „bring“."},
+  {"id":"e3","subject":"Englisch","text":"Was heißt „although“?","options":["obwohl","außerdem","deshalb","während"],"correctIndex":0,"explanation":"Although it rained, we went out."},
+  {"id":"e4","subject":"Englisch","text":"„since“ steht bei einem Zeitpunkt (since 2020), „for“ bei einer Dauer (for five years)."},
+  {"id":"b1","subject":"Biologie","text":"Wo in der Pflanzenzelle läuft die Fotosynthese ab?","options":["Chloroplasten","Mitochondrien","Zellkern","Vakuole"],"correctIndex":0,"explanation":"Mitochondrien sind für die Zellatmung zuständig."},
+  {"id":"b2","subject":"Biologie","text":"Welches Gas nehmen Pflanzen für die Fotosynthese auf?","options":["Kohlenstoffdioxid","Sauerstoff","Stickstoff","Wasserstoff"],"correctIndex":0,"explanation":"Aus CO₂ und Wasser entstehen mit Licht Zucker und Sauerstoff."},
+  {"id":"b3","subject":"Biologie","text":"Arterien führen vom Herzen weg, Venen führen zum Herzen hin."},
+  {"id":"g1","subject":"Geschichte","text":"Wann begann die Französische Revolution?","options":["1789","1848","1815","1914"],"correctIndex":0,"explanation":"Am 14. Juli 1789 wurde die Bastille gestürmt."},
+  {"id":"g2","subject":"Geschichte","text":"Wann endete der Zweite Weltkrieg in Europa?","options":["1945","1918","1939","1949"],"correctIndex":0,"explanation":"Die Kapitulation trat am 8. Mai 1945 in Kraft."},
+  {"id":"p1","subject":"Physik","text":"In welcher Einheit misst man Kraft?","options":["Newton","Joule","Watt","Volt"],"correctIndex":0,"explanation":"Joule steht für Energie, Watt für Leistung."}
+]

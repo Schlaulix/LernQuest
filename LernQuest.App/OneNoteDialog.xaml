@@ -1,0 +1,23 @@
+<Window x:Class="LernQuest.App.OneNoteDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Aus OneNote" Width="520" Height="600" ShowInTaskbar="False" ResizeMode="CanResize" MinWidth="380" MinHeight="360"
+        WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="14" Background="#F6F7FA">
+    <DockPanel Margin="24,16,24,24">
+        <TextBlock DockPanel.Dock="Top" Text="Seite suchen" FontWeight="SemiBold"/>
+        <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Margin="0,4,0,10" TextChanged="OnSearch"/>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0" LastChildFill="False">
+            <Button Content="Abbrechen" IsCancel="True" Click="OnCancel"/>
+            <Button x:Name="ImportButton" Content="Übernehmen" Style="{StaticResource Primary}" DockPanel.Dock="Right" IsDefault="True" IsEnabled="False" Click="OnImport"/>
+        </DockPanel>
+        <TextBlock x:Name="InfoText" DockPanel.Dock="Bottom" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,8,0,0"
+                   Text="Hak einzelne Seiten an oder gleich einen ganzen Abschnitt. Zeichnungen, Handschrift und Bilder kommen als Bild der Seite mit."/>
+        <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Background="White" CornerRadius="6">
+            <Grid>
+                <TreeView x:Name="Tree" BorderThickness="0" Background="Transparent" Margin="6"/>
+                <TextBlock x:Name="StatusText" Text="OneNote wird gelesen …" Foreground="{StaticResource Muted}" TextWrapping="Wrap" TextAlignment="Center"
+                           VerticalAlignment="Center" Margin="20"/>
+            </Grid>
+        </Border>
+    </DockPanel>
+</Window>

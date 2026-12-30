@@ -1,0 +1,26 @@
+<UserControl x:Class="LernQuest.App.GradeEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="110"/><ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/><RowDefinition Height="40"/><RowDefinition Height="40"/>
+        </Grid.RowDefinitions>
+        <TextBlock Text="Note" x:Name="ValueLabel" VerticalAlignment="Center"/>
+        <ComboBox x:Name="ValueBox" Grid.Column="1" VerticalAlignment="Center" DisplayMemberPath="Label"/>
+        <TextBlock Grid.Row="1" Text="Testpunkte" VerticalAlignment="Center"/>
+        <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBox x:Name="PointsBox" Width="60" TextChanged="OnPointsChanged"/>
+            <TextBlock Text="von" Margin="8,0" VerticalAlignment="Center"/>
+            <TextBox x:Name="MaxBox" Width="60" TextChanged="OnPointsChanged"/>
+            <TextBlock x:Name="PercentText" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+        </StackPanel>
+        <TextBlock Grid.Row="2" Text="Gewichtung" VerticalAlignment="Center"/>
+        <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBox x:Name="WeightBox" Width="60" Text="1"/>
+            <TextBlock Text="fach, 2 zählt doppelt" Margin="8,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

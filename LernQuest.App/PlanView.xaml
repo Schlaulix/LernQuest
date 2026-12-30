@@ -1,0 +1,52 @@
+<UserControl x:Class="LernQuest.App.PlanView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="24,16,24,24">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="340"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <DockPanel x:Name="InputPanel" Margin="0,0,24,0" AllowDrop="True" Drop="OnDrop" Background="Transparent">
+            <TextBlock DockPanel.Dock="Top" Text="Arbeit" FontWeight="SemiBold" Margin="0,0,0,4"/>
+            <ComboBox x:Name="ExamBox" DockPanel.Dock="Top" DisplayMemberPath="Text" SelectionChanged="OnExamChanged"/>
+
+            <StackPanel DockPanel.Dock="Bottom">
+                <TextBlock Text="Worauf willst du dich konzentrieren?" FontWeight="SemiBold" Margin="0,14,0,4"/>
+                <TextBox x:Name="FocusBox" Height="56" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" MaxLength="500" LostFocus="OnFocusLost"/>
+                <DockPanel Margin="0,14,0,0">
+                    <Button x:Name="AiButton" Content="KI ändern" DockPanel.Dock="Right" VerticalAlignment="Top" Margin="8,0,0,0" Click="OnAiSettings"/>
+                    <TextBlock x:Name="AiText" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"/>
+                </DockPanel>
+                <Button x:Name="CreateButton" Content="Mit KI erstellen" Margin="0,14,0,0" Click="OnCreate"/>
+                <StackPanel x:Name="ProgressPanel" Visibility="Collapsed" Margin="0,10,0,0">
+                    <ProgressBar x:Name="Progress" Height="6" Maximum="1" BorderThickness="0" Foreground="{StaticResource Accent}"/>
+                    <DockPanel Margin="0,6,0,0">
+                        <Button x:Name="CancelButton" Content="Abbrechen" DockPanel.Dock="Right" Click="OnCancel"/>
+                        <TextBlock x:Name="ProgressText" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </DockPanel>
+                </StackPanel>
+                <TextBlock x:Name="MessageText" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            </StackPanel>
+
+            <TextBlock DockPanel.Dock="Top" Text="Unterlagen" FontWeight="SemiBold" Margin="0,14,0,6"/>
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                <Button x:Name="AddFilesButton" Content="Vom PC" Click="OnAddFiles"/>
+                <Button x:Name="TeamsButton" Content="Aus Teams" Margin="8,0,0,0" Click="OnTeams"/>
+                <Button x:Name="OneNoteButton" Content="Aus OneNote" Margin="8,0,0,0" Click="OnOneNote"/>
+            </StackPanel>
+            <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Background="White" CornerRadius="6">
+                <Grid>
+                    <TextBlock x:Name="DropHint" Text="Oder PDF, Word, PowerPoint und Textdateien hierher ziehen" Foreground="{StaticResource Muted}"
+                               TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="16"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="FilesPanel" Margin="10,6"/></ScrollViewer>
+                </Grid>
+            </Border>
+        </DockPanel>
+        <DockPanel Grid.Column="1">
+            <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,8">
+                <TextBlock Text="Dein Lernplan" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button x:Name="AddCardButton" Content="Karte anlegen" Style="{StaticResource Primary}" DockPanel.Dock="Right" Click="OnAddCard"/>
+            </DockPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ResultPanel"/></ScrollViewer>
+        </DockPanel>
+        <TextBlock x:Name="EmptyText" Grid.Column="1" Foreground="{StaticResource Muted}" TextWrapping="Wrap" MaxWidth="340"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/>
+    </Grid>
+</UserControl>
